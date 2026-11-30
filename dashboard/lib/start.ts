@@ -1,9 +1,6 @@
-import { updateJob } from './jobs';
+import { runAudit } from './run';
 
-/**
- * Placeholder until Task 4 adds runAudit. Failing the job keeps it from staying queued,
- * which would block every later audit.
- */
+/** Starts the audit and returns at once. runAudit records the outcome on the job and never rejects. */
 export function startAudit(id: string): void {
-  updateJob(id, { step: 'failed', error: 'Running audits is not built yet.' }).catch(console.error);
+  void runAudit(id);
 }
