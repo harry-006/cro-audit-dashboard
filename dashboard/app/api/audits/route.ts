@@ -1,0 +1,43 @@
+import { fail, rejectForeign } from '@/lib/http';
+import { createJob, JobBusyError, listJobs } from '@/lib/jobs';
+import { startAudit } from '@/lib/start';
+import { parseTarget, UrlError } from '@/lib/url';
+
+export const dynamic = 'force-dynamic';
+
+export async function GET(request: Request) {
+  return rejectForeign(request) ?? Response.json(await listJobs());
+}
+
+const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
+
+export async function POST(request: Request) {
+  const rejected = rejectForeign(request);
+  if (rejected) return rejected;
+  // A cross-site form cannot send this type without a preflight.
+  if (!request.headers.get('content-type')?.startsWith('application/json')) {
+    return fail(415, 'Send the request as JSON.');
+  }
+
+  const body: unknown = await request.json().catch(() => null);
+  const { url, conversions, cvr } = (body ?? {}) as Record<string, unknown>;
+  if (typeof url !== 'string') return fail(400, 'Enter a website address, such as example.com.');
+
+  let traffic: { conversions?: number; cvr?: number } = {};
+  if (conversions !== undefined || cvr !== undefined) {
+    if (!isNumber(conversions) || conversions < 0 || !isNumber(cvr) || cvr <= 0 || cvr > 100) {
+      return fail(400, 'Give both monthly conversions (0 or more) and a conversion rate (above 0, up to 100), or neither.');
+    }
+    traffic = { conversions, cvr };
+  }
+
+  try {
+    const job = await createJob((await parseTarget(url)).href, traffic);
+    startAudit(job.id);
+    return Response.json({ id: job.id }, { status: 201 });
+  } catch (error) {
+    if (error instanceof UrlError) return fail(400, error.message);
+    if (error instanceof JobBusyError) return fail(409, error.message);
+    throw error;
+  }
+}
