@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audits: home (mockup)</title>
+<meta name="description" content="Static mockup of the CRO audit dashboard home screen: the address field and the list of past audits, with sample data.">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./app.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="sample" role="note">
+  <div class="wrap sample__in">
+    <p><strong>Mockup with sample data.</strong> Every site, date, score and status here is invented to show the layout. The example domains are reserved names, not real businesses.</p>
+    <label class="switch">Show state
+      <select data-switch aria-label="Mockup state">
+        <option value="full">Full list</option>
+        <option value="loading">List loading</option>
+        <option value="empty">No audits yet</option>
+        <option value="error">List failed to load</option>
+        <option value="url-invalid">Form: address rejected</option>
+        <option value="busy">Form: another audit running</option>
+        <option value="submitting">Form: starting</option>
+      </select>
+    </label>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="wrap topbar__in">
+    <a class="wordmark" href="./home.html" aria-label="CRO audit, home">CRO audit</a>
+    <a class="runlink" href="./progress.html" role="status" data-show="full loading error url-invalid busy submitting">
+      <span class="spinner keep-motion" aria-hidden="true"></span>
+      <span>Running: <b>shop.example</b></span>
+    </a>
+  </div>
+</header>
+
+<main id="main" class="wrap main">
+  <section class="region" aria-labelledby="new-h">
+    <div>
+      <h1 id="new-h">Audit a homepage</h1>
+      <p class="note lede">The scripts capture the page first; Claude then reviews the captured files on this Mac.</p>
+    </div>
+
+    <form class="audit-form" data-endpoint="" novalidate>
+      <div class="field">
+        <label for="url">Website address</label>
+        <div class="field__row">
+          <input class="input" id="url" name="url" type="url" inputmode="url" autocomplete="url" placeholder="example.com" required aria-describedby="url-help"
+                 data-invalid-in="url-invalid">
+          <button class="btn" type="submit" data-show="full loading empty error url-invalid busy">Run audit</button>
+          <button class="btn" type="submit" aria-busy="true" disabled data-show="submitting"><span class="spinner keep-motion" aria-hidden="true"></span>Starting</button>
+        </div>
+        <p class="help" id="url-help" data-show="full loading empty error submitting">Public sites only. The homepage is audited; other pages are not.</p>
+        <p class="help help--error" data-show="url-invalid">That address points to this computer or a private network, so it was not run. Use a public address such as example.com.</p>
+        <p class="help help--error" data-show="busy">One audit runs at a time. <a href="./progress.html">shop.example</a> started at 14:02 and is still running.</p>
+      </div>
+
+      <details class="more">
+        <summary>Add traffic numbers (optional)</summary>
+        <div class="more__grid">
+          <div class="field">
+            <label for="conv">Conversions per month</label>
+            <input class="input input--num" id="conv" name="conversions" type="text" inputmode="numeric" autocomplete="off" placeholder="120">
+          </div>
+          <div class="field">
+            <label for="cvr">Conversion rate, %</label>
+            <input class="input input--num" id="cvr" name="cvr" type="text" inputmode="decimal" autocomplete="off" placeholder="2.5">
+          </div>
+        </div>
+        <p class="help">Give both to get a test-readiness verdict. Without them the report says the baseline is assumed and the site is not testable yet.</p>
+      </details>
+    </form>
+  </section>
+
+  <section class="region" aria-labelledby="past-h" aria-busy="false">
+    <div class="region__head">
+      <h2 id="past-h">Past audits</h2>
+      <p class="note">Saved in dashboard/data/audits on this Mac</p>
+    </div>
+
+    <!-- Full -->
+    <table class="table table--stack" data-show="full url-invalid busy submitting">
+      <thead><tr><th scope="col">Site</th><th scope="col">Started</th><th scope="col">Status</th><th scope="col" class="num">Score</th></tr></thead>
+      <tbody>
+        <tr data-href="./progress.html">
+          <td><a class="site" href="./progress.html">shop.example</a></td>
+          <td class="cell-end muted">30 Nov, 14:02</td>
+          <td><span class="tag tag--running">Running</span> <span class="muted">analysis</span></td>
+          <td class="num muted cell-end">Not scored yet</td>
+        </tr>
+        <tr data-href="./report.html">
+          <td><a class="site" href="./report.html">example.com</a></td>
+          <td class="cell-end muted">30 Nov, 10:15</td>
+          <td><span class="tag">Done</span></td>
+          <td class="num cell-end">57 <span class="muted">moderate</span></td>
+        </tr>
+        <tr data-href="./progress.html?state=failed">
+          <td><a class="site" href="./progress.html?state=failed">example.org</a></td>
+          <td class="cell-end muted">28 Nov, 16:40</td>
+          <td><span class="tag tag--failed">Failed</span> <span class="muted">site blocked the capture</span></td>
+          <td class="num muted cell-end">No report</td>
+        </tr>
+        <tr data-href="./report.html?state=partial">
+          <td><a class="site" href="./report.html?state=partial">example.net</a></td>
+          <td class="cell-end muted">24 Nov, 09:05</td>
+          <td><span class="tag">Done</span> <span class="muted">2 gaps</span></td>
+          <td class="num cell-end">72 <span class="muted">strong</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Loading -->
+    <div data-show="loading" aria-hidden="true">
+      <div class="skel-row"><span class="skel skel--w60"></span><span class="skel skel--w40"></span><span class="skel skel--w60"></span></div>
+      <div class="skel-row"><span class="skel skel--w40"></span><span class="skel skel--w40"></span><span class="skel skel--w25"></span></div>
+      <div class="skel-row"><span class="skel skel--w60"></span><span class="skel skel--w40"></span><span class="skel skel--w40"></span></div>
+    </div>
+    <p class="visually-hidden" role="status" data-show="loading">Loading past audits</p>
+
+    <!-- Empty -->
+    <div class="state" data-show="empty">
+      <h3>No audits yet</h3>
+      <p>Each audit you run is listed here with its score, so you can reopen the report later.</p>
+      <div class="actions"><a class="link" href="#url">Enter a website address</a></div>
+    </div>
+
+    <!-- Error -->
+    <div class="state state--error" role="alert" data-show="error">
+      <h3>Past audits could not be read</h3>
+      <p>The folder dashboard/data/audits could not be opened (sample message: permission denied). Check the folder exists and this app can read it, then try again.</p>
+      <div class="actions"><button class="btn btn--quiet" type="button">Try again</button></div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const sel = document.querySelector('[data-switch]');
+  const url = document.getElementById('url');
+  const apply = (s) => {
+    document.querySelectorAll('[data-show]').forEach((el) => { el.hidden = !el.dataset.show.split(' ').includes(s); });
+    const bad = s === 'url-invalid';
+    url.setAttribute('aria-invalid', bad ? 'true' : 'false');
+    url.value = s === 'url-invalid' ? '192.168.1.20' : (s === 'busy' || s === 'submitting') ? 'example.com' : '';
+    const help = document.querySelector('.help--error:not([hidden])');
+    url.setAttribute('aria-describedby', help ? (help.id || (help.id = 'url-err')) : 'url-help');
+  };
+  const start = new URL(location.href).searchParams.get('state') || 'full';
+  sel.value = start; apply(start);
+  sel.addEventListener('change', () => {
+    apply(sel.value);
+    const u = new URL(location.href); u.searchParams.set('state', sel.value); history.replaceState(null, '', u);
+  });
+  document.querySelectorAll('tr[data-href]').forEach((tr) => tr.addEventListener('click', (e) => { if (!e.target.closest('a')) location.href = tr.dataset.href; }));
+  document.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); });
+})();
+</script>
+</body>
+</html>

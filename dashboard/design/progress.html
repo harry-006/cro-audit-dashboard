@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit running (mockup)</title>
+<meta name="description" content="Static mockup of the CRO audit dashboard progress screen: the step list while an audit runs, and its failed states, with sample data.">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./app.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-done" viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-fail" viewBox="0 0 16 16"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="sample" role="note">
+  <div class="wrap sample__in">
+    <p><strong>Mockup with sample data.</strong> The site, times and messages are invented to show the layout; shop.example is a reserved name, not a real shop.</p>
+    <label class="switch">Show state
+      <select data-switch aria-label="Mockup state">
+        <option value="full">Running</option>
+        <option value="failed">Failed: site blocked the capture</option>
+        <option value="failed-cli">Failed: Claude Code error</option>
+        <option value="failed-restart">Failed: app restarted</option>
+      </select>
+    </label>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="wrap topbar__in">
+    <a class="wordmark" href="./home.html" aria-label="CRO audit, home">CRO audit</a>
+    <a class="link" href="./home.html">All audits</a>
+  </div>
+</header>
+
+<main id="main" class="wrap main">
+  <div class="head">
+    <div>
+      <h1>shop.example</h1>
+      <dl class="head__meta">
+        <div><dt>Started</dt><dd>30 Nov, 14:02</dd></div>
+        <div data-show="full"><dt>Elapsed</dt><dd class="elapsed">6:42</dd></div>
+        <div data-show="failed failed-cli failed-restart"><dt>Stopped after</dt><dd class="elapsed" data-show="failed">1:51</dd><dd class="elapsed" data-show="failed-cli">3:05</dd><dd class="elapsed" data-show="failed-restart">5:12</dd></div>
+        <div><dt>Traffic numbers</dt><dd>Not given</dd></div>
+      </dl>
+    </div>
+  </div>
+
+  <!-- Failure panels sit above the steps, so the reason is read first -->
+  <div class="state state--error" role="alert" data-show="failed">
+    <h2>The site blocked the capture</h2>
+    <p>The capture script stopped with exit code 3: the site served a bot check instead of its homepage. Nothing was analysed and no report was written.</p>
+    <p>Some sites block automated browsers every time, so running it again may stop at the same step.</p>
+    <div class="actions"><button class="btn" type="button">Run again</button><a class="btn btn--quiet" href="./home.html">Back to audits</a></div>
+  </div>
+  <div class="state state--error" role="alert" data-show="failed-cli">
+    <h2>Claude Code could not finish the analysis</h2>
+    <p>The capture and tracking steps finished. The command line tool stopped with this message:</p>
+    <pre class="cli">Sample message: usage limit reached for this plan. Try again after the limit resets.</pre>
+    <p>If the message says you are logged out, run <code>claude</code> in a terminal and sign in, then run the audit again.</p>
+    <div class="actions"><button class="btn" type="button">Run again</button><a class="btn btn--quiet" href="./home.html">Back to audits</a></div>
+  </div>
+  <div class="state state--error" role="alert" data-show="failed-restart">
+    <h2>The app restarted during this audit</h2>
+    <p>The audit was still running when the app stopped, so it cannot finish. Files written before the restart are still in its folder.</p>
+    <div class="actions"><button class="btn" type="button">Run again</button><a class="btn btn--quiet" href="./home.html">Back to audits</a></div>
+  </div>
+
+  <section class="region" aria-labelledby="steps-h">
+    <div class="region__head">
+      <h2 id="steps-h">Steps</h2>
+      <p class="note" data-show="full">Checks for updates every 3 seconds. Closing this page does not stop the audit.</p>
+    </div>
+
+    <!-- Running -->
+    <ol class="steps" data-show="full">
+      <li class="step step--done"><span class="step__mark" aria-hidden="true"><svg><use href="#i-done"/></svg></span><div><div class="step__name">Queued</div></div><div class="step__state">Done <span class="num">0:01</span></div></li>
+      <li class="step step--done"><span class="step__mark" aria-hidden="true"><svg><use href="#i-done"/></svg></span><div><div class="step__name">Crawl the site</div><div class="step__desc">Finds the homepage and the pages it links to</div></div><div class="step__state">Done <span class="num">0:38</span></div></li>
+      <li class="step step--done"><span class="step__mark" aria-hidden="true"><svg><use href="#i-done"/></svg></span><div><div class="step__name">Capture the homepage</div><div class="step__desc">Desktop and phone screenshots, rendered page</div></div><div class="step__state">Done <span class="num">1:12</span></div></li>
+      <li class="step step--done"><span class="step__mark" aria-hidden="true"><svg><use href="#i-done"/></svg></span><div><div class="step__name">Check tracking</div><div class="step__desc">Analytics tags, plus test readiness</div></div><div class="step__state">Done <span class="num">0:21</span></div></li>
+      <li class="step step--current" aria-current="step"><span class="step__mark" aria-hidden="true"><span class="spinner keep-motion"></span></span><div><div class="step__name">Analysis</div><div class="step__desc">Claude reviews UX, copy, trust, visual, forms, speed and tracking, then a skeptic checks each finding</div></div><div class="step__state">Running <span class="num">4:30</span></div>
+        <p class="step__live" role="status" aria-live="polite">Latest: sample progress message from the analysis</p></li>
+      <li class="step step--waiting"><span class="step__mark" aria-hidden="true"></span><div><div class="step__name">Check the report</div><div class="step__desc">Validates the three files; one repair pass if needed</div></div><div class="step__state">Waiting</div></li>
+    </ol>
+
+    <!-- Failed at capture -->
+    <ol class="steps" data-show="failed">
+      <li class="step step--done"><span class="step__mark" aria-hidden="true"><svg><use href="#i-done"/></svg></span><div><div class="step__name">Queued</div></div><div class="step__state">Done <span class="num">0:01</span></div></li>
+      <li class="step step--done"><span class="step__mark" aria-hidden="true"><svg><use href="#i-done"/></svg></span><div><div class="step__name">Crawl the site</div></div><div class="step__state">Done <span class="num">0:29</span></div></li>
+      <li class="step step--failed"><span class="step__mark" aria-hidden="true"><svg><use href="#i-fail"/></svg></span><div><div class="step__name">Capture the homepage</div><div class="step__desc">Bot check shown instead of the page</div></div><div class="step__state">Failed <span class="num">1:21</span></div></li>
+      <li class="step step--waiting"><span class="step__mark" aria-hidden="true"></span><div><div class="step__name">Check tracking</div></div><div class="step__state">Not run</div></li>
+      <li class="step step--waiting"><span class="step__mark" aria-hidden="true"></span><div><div class="step__name">Analysis</div></div><div class="step__state">Not run</div></li>
+      <li class="step step--waiting"><span class="step__mark" aria-hidden="true"></span><div><div class="step__name">Check the report</div></div><div class="step__state">Not run</div></li>
+    </ol>
+
+    <!-- Failed at analysis (CLI) or interrupted -->
+    <ol class="steps" data-show="failed-cli failed-restart">
+      <li class="step step--done"><span class="step__mark" aria-hidden="true"><svg><use href="#i-done"/></svg></span><div><div class="step__name">Queued</div></div><div class="step__state">Done <span class="num">0:01</span></div></li>
+      <li class="step step--done"><span class="step__mark" aria-hidden="true"><svg><use href="#i-done"/></svg></span><div><div class="step__name">Crawl the site</div></div><div class="step__state">Done <span class="num">0:38</span></div></li>
+      <li class="step step--done"><span class="step__mark" aria-hidden="true"><svg><use href="#i-done"/></svg></span><div><div class="step__name">Capture the homepage</div></div><div class="step__state">Done <span class="num">1:12</span></div></li>
+      <li class="step step--done"><span class="step__mark" aria-hidden="true"><svg><use href="#i-done"/></svg></span><div><div class="step__name">Check tracking</div></div><div class="step__state">Done <span class="num">0:21</span></div></li>
+      <li class="step step--failed"><span class="step__mark" aria-hidden="true"><svg><use href="#i-fail"/></svg></span><div><div class="step__name">Analysis</div><div class="step__desc" data-show="failed-cli">Claude Code stopped with an error</div><div class="step__desc" data-show="failed-restart">Interrupted by an app restart</div></div><div class="step__state">Failed</div></li>
+      <li class="step step--waiting"><span class="step__mark" aria-hidden="true"></span><div><div class="step__name">Check the report</div></div><div class="step__state">Not run</div></li>
+    </ol>
+  </section>
+</main>
+
+<script>
+(() => {
+  const sel = document.querySelector('[data-switch]');
+  const apply = (s) => document.querySelectorAll('[data-show]').forEach((el) => { el.hidden = !el.dataset.show.split(' ').includes(s); });
+  const start = new URL(location.href).searchParams.get('state') || 'full';
+  sel.value = start; apply(start);
+  sel.addEventListener('change', () => {
+    apply(sel.value);
+    const u = new URL(location.href); u.searchParams.set('state', sel.value); history.replaceState(null, '', u);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit report (mockup)</title>
+<meta name="description" content="Static mockup of the CRO audit dashboard report screen: score, category bars, the findings ledger with evidence, screenshots, tracking, speed and files, with sample data.">
+<script>document.documentElement.classList.add('js');</script>
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./app.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="sample" role="note">
+  <div class="wrap sample__in">
+    <p><strong>Mockup with sample data.</strong> The score, categories, findings, tags and timings are invented to show the layout. example.com is a reserved name; nothing here describes a real site.</p>
+    <label class="switch">Show state
+      <select data-switch aria-label="Mockup state">
+        <option value="full">Full report</option>
+        <option value="partial">Partial report (gaps)</option>
+        <option value="empty">No findings</option>
+        <option value="loading">Loading</option>
+        <option value="error">Report unreadable</option>
+      </select>
+    </label>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="wrap topbar__in">
+    <a class="wordmark" href="./home.html" aria-label="CRO audit, home">CRO audit</a>
+    <a class="link" href="./home.html">All audits</a>
+  </div>
+</header>
+
+<main id="main" class="wrap main">
+  <div class="head">
+    <div>
+      <h1>example.com</h1>
+      <dl class="head__meta">
+        <div><dt>Audited</dt><dd>30 Nov 2026, 10:15</dd></div>
+        <div><dt>Page</dt><dd>Homepage</dd></div>
+        <div><dt>Took</dt><dd class="elapsed">11:48</dd></div>
+      </dl>
+    </div>
+    <div class="actions">
+      <a class="btn btn--quiet" href="?tab=files#tabs">Download report</a>
+      <button class="btn btn--quiet" type="button">Run again</button>
+    </div>
+  </div>
+
+  <!-- Error: the report files could not be read -->
+  <div class="state state--error" role="alert" data-show="error">
+    <h2>This report could not be read</h2>
+    <p>findings.json is not valid JSON, so the dashboard cannot show scores or findings. The Markdown report may still be complete.</p>
+    <pre class="cli">Sample message: Unexpected token at line 41, column 7</pre>
+    <div class="actions"><a class="btn btn--quiet" href="#">Download FULL-AUDIT.md</a><button class="btn btn--quiet" type="button">Run again</button></div>
+  </div>
+
+  <!-- Loading -->
+  <div class="summary" data-show="loading" aria-hidden="true">
+    <div class="score"><span class="skel skel--w40" style="height: var(--text-figure)"></span><span class="skel skel--w60"></span><span class="skel skel--w80"></span></div>
+    <div class="bars"><span class="skel skel--w80"></span><span class="skel skel--w60"></span><span class="skel skel--w80"></span><span class="skel skel--w40"></span><span class="skel skel--w60"></span></div>
+  </div>
+  <p class="visually-hidden" role="status" data-show="loading">Loading the report</p>
+
+  <!-- Summary: one figure, one chart -->
+  <section class="summary" aria-label="Score" data-show="full partial empty">
+    <div class="score">
+      <div class="score__fig"><b data-show="full empty">57</b><b data-show="partial">58</b><span>/100</span></div>
+      <div class="score__rating">Moderate</div>
+      <dl class="facts">
+        <div><dt>Test readiness</dt><dd>Not testable<small>No traffic numbers were given</small></dd></div>
+        <div><dt>Baseline</dt><dd>Assumed</dd></div>
+        <div><dt>Findings</dt><dd data-show="full">8, one critical</dd><dd data-show="partial">6, one critical</dd><dd data-show="empty">None in this report</dd></div>
+      </dl>
+    </div>
+
+    <div class="bars" role="table" aria-label="Category scores">
+      <div class="bars__head" role="row"><span role="columnheader">Category</span><span role="columnheader"><span class="visually-hidden">Bar</span></span><span role="columnheader">Score</span><span role="columnheader">Weight</span></div>
+      <div class="bar" role="row" style="--v: 54"><span role="cell">UX</span><span class="bar__track" role="cell" aria-hidden="true"><i class="bar__fill"></i></span><span class="num" role="cell">54</span><span class="num num--w" role="cell"><span data-show="full empty">25%</span><span data-show="partial">28%</span></span></div>
+      <div class="bar" role="row" style="--v: 61"><span role="cell">Copy</span><span class="bar__track" role="cell" aria-hidden="true"><i class="bar__fill"></i></span><span class="num" role="cell">61</span><span class="num num--w" role="cell"><span data-show="full empty">20%</span><span data-show="partial">22%</span></span></div>
+      <div class="bar" role="row" style="--v: 48"><span role="cell">Trust</span><span class="bar__track" role="cell" aria-hidden="true"><i class="bar__fill"></i></span><span class="num" role="cell">48</span><span class="num num--w" role="cell"><span data-show="full empty">15%</span><span data-show="partial">17%</span></span></div>
+      <div class="bar" role="row" style="--v: 66"><span role="cell">Visual</span><span class="bar__track" role="cell" aria-hidden="true"><i class="bar__fill"></i></span><span class="num" role="cell">66</span><span class="num num--w" role="cell"><span data-show="full empty">15%</span><span data-show="partial">17%</span></span></div>
+      <div class="bar" role="row" style="--v: 52" data-show="full empty"><span role="cell">Forms</span><span class="bar__track" role="cell" aria-hidden="true"><i class="bar__fill"></i></span><span class="num" role="cell">52</span><span class="num num--w" role="cell">10%</span></div>
+      <div class="bar bar--missing" role="row" data-show="partial"><span role="cell">Forms</span><span class="bar__track" role="cell" aria-hidden="true"></span><span class="num" role="cell">None</span><span class="num num--w" role="cell">0%</span></div>
+      <div class="bar" role="row" style="--v: 71"><span role="cell">Performance</span><span class="bar__track" role="cell" aria-hidden="true"><i class="bar__fill"></i></span><span class="num" role="cell">71</span><span class="num num--w" role="cell"><span data-show="full empty">10%</span><span data-show="partial">11%</span></span></div>
+      <div class="bar" role="row" style="--v: 40"><span role="cell">Tracking</span><span class="bar__track" role="cell" aria-hidden="true"><i class="bar__fill"></i></span><span class="num" role="cell">40</span><span class="num num--w" role="cell"><span data-show="full empty">5%</span><span data-show="partial">6%</span></span></div>
+      <p class="bars__foot" data-show="full empty">Scores out of 100. Bars start at zero.</p>
+      <p class="bars__foot" data-show="partial">Forms was not scored: the page has no form. The other weights were rescaled to total 100% and are shown rounded.</p>
+    </div>
+  </section>
+
+  <!-- Tabs: state lives in the URL (?tab=) -->
+  <div data-show="full partial empty" id="tabs">
+    <nav class="tabs" role="tablist" aria-label="Report sections">
+      <a role="tab" href="?tab=findings" data-tab="findings" aria-selected="true">Findings</a>
+      <a role="tab" href="?tab=screens" data-tab="screens" aria-selected="false">Screenshots</a>
+      <a role="tab" href="?tab=tracking" data-tab="tracking" aria-selected="false">Tracking</a>
+      <a role="tab" href="?tab=speed" data-tab="speed" aria-selected="false">Speed</a>
+      <a role="tab" href="?tab=files" data-tab="files" aria-selected="false">Files</a>
+    </nav>
+  </div>
+
+  <!-- Findings: the ledger beside its evidence -->
+  <section class="panel region" role="tabpanel" data-panel="findings" aria-label="Findings" data-show="full partial empty">
+    <div data-show="full partial" class="region">
+      <nav class="filter" aria-label="Filter by priority">
+        <a href="?priority=all" data-p="all" aria-current="true">All <span class="num" data-count="all">8</span></a>
+        <a href="?priority=critical" data-p="critical">Critical <span class="num" data-count="critical">1</span></a>
+        <a href="?priority=high" data-p="high">High <span class="num" data-count="high">3</span></a>
+        <a href="?priority=medium" data-p="medium">Medium <span class="num" data-count="medium">3</span></a>
+        <a href="?priority=low" data-p="low">Low <span class="num" data-count="low">1</span></a>
+      </nav>
+
+      <div class="ledger">
+        <div class="ledger__list">
+          <table class="table table--stack">
+            <thead><tr><th scope="col">Priority</th><th scope="col">Finding</th><th scope="col">Category</th><th scope="col">Effort</th></tr></thead>
+            <tbody id="rows">
+              <tr aria-selected="true"><td><span class="tag tag--critical">Critical</span></td><td><a class="f-title" href="?finding=C-1">Headline does not say what is sold</a><span class="f-id">C-1</span></td><td class="muted" data-label="Category">Copy</td><td class="muted cell-end" data-label="Effort">Easy</td></tr>
+              <tr aria-selected="false"><td><span class="tag tag--high">High</span></td><td><a class="f-title" href="?finding=H-1">Main button sits below the first screen on phones</a><span class="f-id">H-1</span></td><td class="muted" data-label="Category">UX</td><td class="muted cell-end" data-label="Effort">Easy</td></tr>
+              <tr aria-selected="false"><td><span class="tag tag--high">High</span></td><td><a class="f-title" href="?finding=H-2">No prices or delivery terms before checkout</a><span class="f-id">H-2</span></td><td class="muted" data-label="Category">Trust</td><td class="muted cell-end" data-label="Effort">Medium</td></tr>
+              <tr aria-selected="false"><td><span class="tag tag--high">High</span></td><td><a class="f-title" href="?finding=H-3">Analytics tag loads twice on the homepage</a><span class="f-id">H-3</span></td><td class="muted" data-label="Category">Tracking</td><td class="muted cell-end" data-label="Effort">Easy</td></tr>
+              <tr aria-selected="false"><td><span class="tag tag--medium">Medium</span></td><td><a class="f-title" href="?finding=M-1">Hero image is the heaviest file on the page</a><span class="f-id">M-1</span></td><td class="muted" data-label="Category">Performance</td><td class="muted cell-end" data-label="Effort">Easy</td></tr>
+              <tr aria-selected="false"><td><span class="tag tag--medium">Medium</span></td><td><a class="f-title" href="?finding=M-2">Two buttons of equal weight compete in the hero</a><span class="f-id">M-2</span></td><td class="muted" data-label="Category">Visual</td><td class="muted cell-end" data-label="Effort">Easy</td></tr>
+              <tr aria-selected="false"><td><span class="tag tag--medium">Medium</span></td><td><a class="f-title" href="?finding=M-3">Newsletter form asks for a phone number</a><span class="f-id">M-3</span></td><td class="muted" data-label="Category">Forms</td><td class="muted cell-end" data-label="Effort">Easy</td></tr>
+              <tr aria-selected="false"><td><span class="tag tag--low">Low</span></td><td><a class="f-title" href="?finding=L-1">Footer links use vague labels</a><span class="f-id">L-1</span></td><td class="muted" data-label="Category">Copy</td><td class="muted cell-end" data-label="Effort">Easy</td></tr>
+            </tbody>
+          </table>
+          <div class="state" id="filter-empty" hidden>
+            <h3 id="filter-empty-h">No findings at this priority</h3>
+            <p>The audit found nothing at this level. Other priorities still have findings.</p>
+            <div class="actions"><a class="link" href="?priority=all">Show all findings</a></div>
+          </div>
+        </div>
+
+        <aside class="detail" aria-labelledby="d-title" id="detail">
+          <a class="link detail__back" href="?tab=findings" id="d-back">Back to findings</a>
+          <div class="detail__tags"><span class="tag tag--critical" id="d-priority">Critical</span><span id="d-id" class="f-id">C-1</span></div>
+          <h3 id="d-title">Headline does not say what is sold</h3>
+          <section><h4>Problem</h4><p id="d-problem">The first line on the page is a slogan. A visitor has to scroll to learn what the business offers.</p></section>
+          <section><h4>Evidence</h4><p id="d-evidence">Sample evidence line: the hero heading text, quoted from the captured page.</p>
+            <figure class="shot" id="d-shot">
+              <div class="shot__frame"><span>Evidence screenshot renders here<br><code id="d-img">pages/home/desktop.png</code></span></div>
+              <figcaption id="d-cap">Captured desktop view, cropped to the element.</figcaption>
+            </figure>
+            <p class="note" id="d-noshot" hidden>No screenshot for this finding: the capture did not produce one. The evidence line above is all there is.</p>
+          </section>
+          <section><h4>Why it costs sales</h4><p id="d-why">Visitors who cannot tell what is sold in a few seconds tend to leave before they reach the offer.</p></section>
+          <section><h4>Fix</h4><p id="d-fix">Replace the slogan with one line that names the product and who it is for; keep the slogan as the line below.</p></section>
+          <dl class="meta">
+            <div><dt>Category</dt><dd id="d-cat">Copy</dd></div>
+            <div><dt>Effort</dt><dd id="d-effort">Easy</dd></div>
+            <div><dt>Skeptic</dt><dd id="d-skeptic">Confirmed</dd></div>
+          </dl>
+        </aside>
+      </div>
+    </div>
+
+    <div class="state" data-show="empty">
+      <h3>No findings in this report</h3>
+      <p>findings.json has an empty list. That usually means the analysis stopped early rather than the page being perfect. Check the gaps below or run the audit again.</p>
+      <div class="actions"><button class="btn btn--quiet" type="button">Run again</button></div>
+    </div>
+  </section>
+
+  <!-- Screenshots -->
+  <section class="panel region" role="tabpanel" data-panel="screens" aria-labelledby="screens-h" data-show="full partial empty">
+    <h2 id="screens-h">Homepage as captured</h2>
+    <div class="shots">
+      <figure class="shot">
+        <div class="shot__frame"><span>Desktop capture renders here<br><code>pages/home/desktop.png</code></span></div>
+        <figcaption>Desktop, first screen</figcaption>
+      </figure>
+      <figure class="shot" data-show="full empty">
+        <div class="shot__frame shot__frame--phone"><span>Phone capture renders here<br><code>pages/home/mobile.png</code></span></div>
+        <figcaption>Phone, first screen</figcaption>
+      </figure>
+      <div class="state" data-show="partial">
+        <h3>No phone screenshot</h3>
+        <p>The capture did not save pages/home/mobile.png, so phone findings show their evidence as text only.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tracking -->
+  <section class="panel region" role="tabpanel" data-panel="tracking" aria-labelledby="tracking-h" data-show="full partial empty">
+    <h2 id="tracking-h">What fires on the homepage</h2>
+    <div class="split">
+      <div class="region">
+        <table class="table">
+          <thead><tr><th scope="col">Tool</th><th scope="col">ID</th></tr></thead>
+          <tbody>
+            <tr><td>Google Analytics 4</td><td class="num num--left">G-EXAMPLE01</td></tr>
+            <tr><td>Google Tag Manager</td><td class="num num--left">GTM-EXAMPLE</td></tr>
+          </tbody>
+        </table>
+        <p class="note">The audit sees which tags load, not the numbers behind them.</p>
+      </div>
+      <div class="region">
+        <h3>Issues</h3>
+        <ul class="plain"><li>Sample issue: one analytics ID loads twice on one page load</li></ul>
+        <h3>Access to ask for</h3>
+        <ul class="plain"><li>Viewer access to the analytics property, to confirm the baseline</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Speed -->
+  <section class="panel region" role="tabpanel" data-panel="speed" aria-labelledby="speed-h" data-show="full partial empty">
+    <h2 id="speed-h">Homepage speed, one lab run</h2>
+    <dl class="stats">
+      <div><dt>Largest contentful paint</dt><dd>3.1<small>&nbsp;s</small></dd></div>
+      <div><dt>Layout shift</dt><dd>0.04</dd></div>
+      <div><dt>Total blocking time</dt><dd>280<small>&nbsp;ms</small></dd></div>
+      <div><dt>Real-user data</dt><dd class="absent">Not available for this site</dd></div>
+    </dl>
+    <p class="note">Lab figures from one load on this Mac. They vary between runs and are not what visitors measure.</p>
+  </section>
+
+  <!-- Files -->
+  <section class="panel region" role="tabpanel" data-panel="files" aria-labelledby="files-h" data-show="full partial empty">
+    <h2 id="files-h">Report files</h2>
+    <ul class="files">
+      <li><div><code>FULL-AUDIT.md</code><p>The whole report, in reading order</p></div><a class="btn btn--quiet" href="#" download>Download</a></li>
+      <li><div><code>ACTION-PLAN.md</code><p>Fixes grouped by priority</p></div><a class="btn btn--quiet" href="#" download>Download</a></li>
+      <li><div><code>findings.json</code><p>The data this page is built from</p></div><a class="btn btn--quiet" href="#" download>Download</a></li>
+    </ul>
+  </section>
+
+  <!-- Gaps: always shown when the report lists any -->
+  <section class="gaps" aria-labelledby="gaps-h" data-show="full partial empty">
+    <h2 id="gaps-h">What this audit could not check</h2>
+    <ul class="plain">
+      <li>Pages other than the homepage</li>
+      <li>Real-user speed: only one lab run</li>
+      <li>The baseline: no traffic numbers were given, so it is assumed</li>
+      <li data-show="partial">Forms: the page has no form, so it was not scored</li>
+      <li data-show="partial">The phone screenshot: the capture did not save it</li>
+      <li data-show="empty">Findings: the list in findings.json is empty</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+(() => {
+  // Sample findings. In the app these come from findings.json and are rendered as text, never HTML.
+  const F = [
+    { id: 'C-1', priority: 'critical', title: 'Headline does not say what is sold', category: 'Copy', effort: 'Easy', skeptic: 'Confirmed', img: 'pages/home/desktop.png',
+      problem: 'The first line on the page is a slogan. A visitor has to scroll to learn what the business offers.',
+      evidence: 'Sample evidence line: the hero heading text, quoted from the captured page.',
+      why: 'Visitors who cannot tell what is sold in a few seconds tend to leave before they reach the offer.',
+      fix: 'Replace the slogan with one line that names the product and who it is for; keep the slogan as the line below.' },
+    { id: 'H-1', priority: 'high', title: 'Main button sits below the first screen on phones', category: 'UX', effort: 'Easy', skeptic: 'Confirmed', img: 'pages/home/mobile.png',
+      problem: 'On the phone capture the primary button starts after the first screen.', evidence: 'Sample evidence line: the button element and its position in the phone capture.',
+      why: 'Phone visitors who do not scroll never see the next step.', fix: 'Move the button directly under the headline on narrow screens.' },
+    { id: 'H-2', priority: 'high', title: 'No prices or delivery terms before checkout', category: 'Trust', effort: 'Medium', skeptic: 'Downgraded from critical', img: '',
+      problem: 'The homepage gives no price range or delivery terms.', evidence: 'Sample evidence line: a search of the rendered page for price and delivery terms.',
+      why: 'Unknown costs are a common reason to leave at checkout.', fix: 'Show a starting price and the delivery terms near the main button.' },
+    { id: 'H-3', priority: 'high', title: 'Analytics tag loads twice on the homepage', category: 'Tracking', effort: 'Easy', skeptic: 'Confirmed', img: '',
+      problem: 'One analytics ID is loaded twice for one page load.', evidence: 'Sample evidence line: the tracking script output for this ID.',
+      why: 'Doubled page views make every conversion rate look lower than it is.', fix: 'Remove the hard-coded tag and keep the one in the tag manager.' },
+    { id: 'M-1', priority: 'medium', title: 'Hero image is the heaviest file on the page', category: 'Performance', effort: 'Easy', skeptic: 'Confirmed', img: '',
+      problem: 'The hero image is the largest request and delays the first screen.', evidence: 'Sample evidence line: the largest request in the speed file.',
+      why: 'A slow first screen loses visitors before they read anything.', fix: 'Serve a compressed, correctly sized version of the image.' },
+    { id: 'M-2', priority: 'medium', title: 'Two buttons of equal weight compete in the hero', category: 'Visual', effort: 'Easy', skeptic: 'Confirmed', img: 'pages/home/desktop.png',
+      problem: 'Both hero buttons share one style, so neither reads as the next step.', evidence: 'Sample evidence line: the two hero button elements.',
+      why: 'An unclear next step slows the decision.', fix: 'Keep one filled button; make the other a text link.' },
+    { id: 'M-3', priority: 'medium', title: 'Newsletter form asks for a phone number', category: 'Forms', effort: 'Easy', skeptic: 'Confirmed', img: 'pages/home/desktop.png',
+      problem: 'The sign-up form has a required phone field.', evidence: 'Sample evidence line: the form fields listed in the elements file.',
+      why: 'Every extra required field lowers completion.', fix: 'Drop the phone field or make it optional.' },
+    { id: 'L-1', priority: 'low', title: 'Footer links use vague labels', category: 'Copy', effort: 'Easy', skeptic: 'Confirmed', img: '',
+      problem: 'Footer links read as generic words.', evidence: 'Sample evidence line: the footer link texts.',
+      why: 'Clear labels help visitors who look for terms or contact details.', fix: 'Name each link after its page.' },
+  ];
+  const label = { critical: 'Critical', high: 'High', medium: 'Medium', low: 'Low' };
+  const sel = document.querySelector('[data-switch]');
+  const tbody = document.getElementById('rows');
+  const ledger = document.querySelector('.ledger');
+  const q = () => new URL(location.href).searchParams;
+  const go = (params) => { const u = new URL(location.href); Object.entries(params).forEach(([k, v]) => v == null ? u.searchParams.delete(k) : u.searchParams.set(k, v)); history.replaceState(null, '', u); render(); };
+
+  function list() {
+    const s = q().get('state') || 'full';
+    if (s === 'partial') return F.filter((f) => f.id !== 'L-1' && f.category !== 'Forms').map((f) => f.id === 'H-1' ? { ...f, img: '' } : f);
+    return F;
+  }
+
+  function render() {
+    const s = q().get('state') || 'full';
+    sel.value = s;
+    document.querySelectorAll('[data-show]').forEach((el) => { el.hidden = !el.dataset.show.split(' ').includes(s); });
+
+    const tab = q().get('tab') || 'findings';
+    document.querySelectorAll('[data-tab]').forEach((a) => a.setAttribute('aria-selected', String(a.dataset.tab === tab)));
+    document.querySelectorAll('.panel').forEach((p) => { p.hidden = !p.dataset.show.split(' ').includes(s) || p.dataset.panel !== tab; });
+
+    const items = list();
+    const pr = q().get('priority') || 'all';
+    document.querySelectorAll('[data-p]').forEach((a) => a.setAttribute('aria-current', String(a.dataset.p === pr)));
+    document.querySelectorAll('[data-count]').forEach((n) => { const k = n.dataset.count; n.textContent = k === 'all' ? items.length : items.filter((f) => f.priority === k).length; });
+    const shown = items.filter((f) => pr === 'all' || f.priority === pr);
+    const wanted = q().get('finding');
+    const current = shown.find((f) => f.id === wanted) || shown[0];
+
+    tbody.replaceChildren(...shown.map((f) => {
+      const tr = document.createElement('tr');
+      tr.setAttribute('aria-selected', String(current && f.id === current.id));
+      const c1 = document.createElement('td'); const tag = document.createElement('span'); tag.className = 'tag tag--' + f.priority; tag.textContent = label[f.priority]; c1.append(tag);
+      const c2 = document.createElement('td'); const a = document.createElement('a'); a.className = 'f-title'; a.href = '?finding=' + f.id; a.textContent = f.title;
+      a.addEventListener('click', (e) => { e.preventDefault(); go({ finding: f.id }); ledger.classList.add('is-drilled'); document.getElementById('detail').scrollIntoView({ block: 'start' }); });
+      const id = document.createElement('span'); id.className = 'f-id'; id.textContent = f.id; c2.append(a, id);
+      const c3 = document.createElement('td'); c3.dataset.label = 'Category'; c3.className = 'muted'; c3.textContent = f.category;
+      const c4 = document.createElement('td'); c4.dataset.label = 'Effort'; c4.className = 'muted cell-end'; c4.textContent = f.effort;
+      tr.append(c1, c2, c3, c4); return tr;
+    }));
+    document.getElementById('filter-empty').hidden = shown.length > 0;
+    document.getElementById('filter-empty-h').textContent = 'No ' + (label[pr] || '').toLowerCase() + ' findings';
+    document.getElementById('detail').hidden = !current;
+    if (!current) return;
+    const set = (id, v) => { document.getElementById(id).textContent = v; };
+    set('d-title', current.title); set('d-id', current.id); set('d-problem', current.problem); set('d-evidence', current.evidence);
+    set('d-why', current.why); set('d-fix', current.fix); set('d-cat', current.category); set('d-effort', current.effort); set('d-skeptic', current.skeptic);
+    const p = document.getElementById('d-priority'); p.className = 'tag tag--' + current.priority; p.textContent = label[current.priority];
+    document.getElementById('d-shot').hidden = !current.img; document.getElementById('d-noshot').hidden = !!current.img;
+    if (current.img) set('d-img', current.img);
+    if (!wanted) ledger.classList.remove('is-drilled'); else ledger.classList.add('is-drilled');
+  }
+
+  sel.addEventListener('change', () => go({ state: sel.value, finding: null, priority: null }));
+  document.querySelectorAll('[data-tab]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); go({ tab: a.dataset.tab }); }));
+  document.querySelectorAll('[data-p]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); go({ priority: a.dataset.p === 'all' ? null : a.dataset.p, finding: null }); }));
+  document.getElementById('d-back').addEventListener('click', (e) => { e.preventDefault(); go({ finding: null }); });
+  document.querySelector('#filter-empty a').addEventListener('click', (e) => { e.preventDefault(); go({ priority: null }); });
+  render();
+})();
+</script>
+</body>
+</html>
