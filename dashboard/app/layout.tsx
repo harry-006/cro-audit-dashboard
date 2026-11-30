@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { RunningLink } from '@/components/RunningLink';
 import '@/styles/globals.css';
 
 export const metadata: Metadata = {
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <Link className="wordmark" href="/">
               CRO audit
             </Link>
+            <RunningLink />
           </div>
         </header>
         <main id="main" className="wrap main">

@@ -1,8 +1,17 @@
+import { AuditForm } from '@/components/AuditForm';
+import { History } from '@/components/History';
+
 export default function Home() {
   return (
     <>
-      <h1>CRO audit</h1>
-      <p>Starting an audit is not built yet.</p>
+      <section className="region">
+        <div>
+          <h1>Audit a homepage</h1>
+          <p className="note lede">Scripts capture the page first. Claude then reviews the captured files.</p>
+        </div>
+        <AuditForm />
+      </section>
+      <History />
     </>
   );
 }
