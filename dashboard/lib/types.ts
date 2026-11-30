@@ -43,14 +43,38 @@ export type Tracking = {
   access_requests: string[];
 };
 
+/** From pages/home/speed.json. Absent values stay absent: never read them as zero. */
+export type Speed = {
+  source: string;
+  strategy: string;
+  performance_score: number | null;
+  /** Real-user data; null when there is none. */
+  field_data: Record<string, { p75: number; unit: string; rating: string | null }> | null;
+  field_data_scope: string | null;
+  /** Display strings from the script, keyed LCP, CLS, TBT and so on. */
+  lab: Record<string, string>;
+};
+
+/** An email address found in a file the dashboard shows or offers for download. */
+export type EmailFlag = {
+  /** Lower case. */
+  address: string;
+  files: string[];
+  /** Also found in the captured page, so probably a contact address quoted from the site. */
+  onSite: boolean;
+};
+
 export type Report = {
   score: number | null;
   rating: string | null;
-  /** Weights come from scoring.md, rescaled when a category is missing. */
+  /** Weights are percentages from scoring.md, rescaled when a category is missing. */
   categories: { name: string; score: number; weight: number }[];
+  /** Empty strings when the audit did not record them. */
   readiness: { verdict: string; baseline: string };
   findings: Finding[];
-  tracking: Tracking;
-  speed: unknown;
+  /** Null means tracking was not checked, which is not the same as finding no analytics. */
+  tracking: Tracking | null;
+  speed: Speed | null;
   gaps: string[];
+  emails: EmailFlag[];
 };

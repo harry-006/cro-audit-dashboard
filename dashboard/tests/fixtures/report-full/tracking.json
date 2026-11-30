@@ -1,0 +1,12 @@
+{
+  "pages": ["https://shop.example.com"],
+  "inventory": [
+    {"vendor": "Example Analytics", "ids": ["G-EXAMPLE01"], "pages": 1, "loads": 2, "hits": 1, "events": {}}
+  ],
+  "has_analytics": true,
+  "issues": [
+    {"severity": "high", "page": "https://shop.example.com", "issue": "duplicate_tag", "detail": "Example Analytics is loaded 2 times on one page load"}
+  ],
+  "access_requests": ["Example Analytics: viewer access"],
+  "html_ids": []
+}

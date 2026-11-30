@@ -1,0 +1,10 @@
+{
+  "url": "https://shop.example.com",
+  "strategy": "mobile",
+  "source": "local-lab (headless Chromium, throttled; not Lighthouse, no real-user data)",
+  "performance_score": null,
+  "field_data": null,
+  "field_data_scope": null,
+  "lab": {"LCP": "3.1 s (AVERAGE)", "CLS": "0.040 (FAST)", "TBT": "280 ms (AVERAGE)"},
+  "opportunities": []
+}

@@ -1,0 +1,59 @@
+{
+  "site": "shop.example.com",
+  "date": "2026-01-15",
+  "business_type": "E-commerce",
+  "score": 63,
+  "rating": "Moderate",
+  "categories": [
+    {"name": "UX", "score": 70},
+    {"name": "Copy", "score": 60},
+    {"name": "Trust", "score": 50},
+    {"name": "Visual", "score": 65},
+    {"name": "Forms", "score": 55},
+    {"name": "Performance", "score": 80},
+    {"name": "Tracking", "score": 40}
+  ],
+  "readiness": {"baseline": "ASSUMED", "verdict": "NOT_TESTABLE"},
+  "strengths": ["One clear button in the hero"],
+  "personas": [],
+  "findings": [
+    {
+      "id": "F-01",
+      "title": "Headline does not say what is sold",
+      "priority": "High",
+      "page": "home",
+      "category": "Copy",
+      "problem": "The first line is a slogan.",
+      "evidence": "pages/home/page.html h1: 'Live well'",
+      "evidence_image": "pages/home/desktop.png",
+      "why_it_costs_sales": "Visitors cannot tell what is sold.",
+      "fix": "Name the product in the headline.",
+      "effort": "Easy",
+      "sources": ["cro-copy", "cro-ux"],
+      "skeptic_verdict": "CONFIRMED",
+      "published_tests": []
+    },
+    {
+      "id": "F-02",
+      "title": "No delivery terms before checkout",
+      "priority": "Medium",
+      "page": "home",
+      "category": "Trust",
+      "problem": "No delivery terms are shown.",
+      "evidence": "pages/home/page.html contains no delivery text",
+      "evidence_image": "",
+      "why_it_costs_sales": "Unknown costs stop buyers.",
+      "fix": "State delivery terms near the button.",
+      "effort": "Medium",
+      "sources": ["cro-trust"],
+      "skeptic_verdict": "DOWNGRADE",
+      "published_tests": []
+    }
+  ],
+  "tracking": {
+    "has_analytics": true,
+    "tools": [{"vendor": "Example Analytics", "ids": ["G-EXAMPLE01"]}],
+    "issues": [],
+    "access_requests": []
+  }
+}
