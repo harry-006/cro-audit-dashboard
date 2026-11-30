@@ -65,6 +65,8 @@ describe('POST /api/audits', () => {
     ['only cvr', { url: SITE, cvr: 2 }],
     ['negative conversions', { url: SITE, conversions: -1, cvr: 2 }],
     ['zero cvr', { url: SITE, conversions: 1, cvr: 0 }],
+    ['zero conversions', { url: SITE, conversions: 0, cvr: 2 }],
+    ['cvr of 100', { url: SITE, conversions: 1, cvr: 100 }],
     ['cvr over 100', { url: SITE, conversions: 1, cvr: 101 }],
     ['text number', { url: SITE, conversions: '4', cvr: 2 }],
   ])('returns 400 for %s', async (_name, body) => {

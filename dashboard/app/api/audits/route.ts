@@ -25,8 +25,8 @@ export async function POST(request: Request) {
 
   let traffic: { conversions?: number; cvr?: number } = {};
   if (conversions !== undefined || cvr !== undefined) {
-    if (!isNumber(conversions) || conversions < 0 || !isNumber(cvr) || cvr <= 0 || cvr > 100) {
-      return fail(400, 'Give both monthly conversions (0 or more) and a conversion rate (above 0, up to 100), or neither.');
+    if (!isNumber(conversions) || conversions <= 0 || !isNumber(cvr) || cvr <= 0 || cvr >= 100) {
+      return fail(400, 'Give both monthly conversions (above 0) and a conversion rate (above 0, below 100), or neither.');
     }
     traffic = { conversions, cvr };
   }
