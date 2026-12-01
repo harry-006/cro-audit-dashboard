@@ -16,8 +16,8 @@ type Answer = DoneAudit | { job: Job };
 const delay = ({ job }: Answer) => (isRunning(job.step) ? 3000 : null);
 
 const back = (
-  <Link className="btn btn--quiet" href="/">
-    All audits
+  <Link className="btn btn-secondary" href="/">
+    View all audits
   </Link>
 );
 
@@ -27,21 +27,24 @@ export function AuditScreen({ id }: { id: string }) {
 
   if (status === 404) {
     return (
-      <StatePanel level={2} title="Audit not found" actions={back}>
-        <p>There is no saved audit at this address.</p>
-      </StatePanel>
+      <div className="container section">
+        <StatePanel level={2} title="Audit not found" actions={back}>
+          <p>There is no saved audit at this address.</p>
+        </StatePanel>
+      </div>
     );
   }
   if (!data) {
     if (!failed) return <ReportSkeleton />;
     return (
+      <div className="container section">
       <StatePanel
         level={2}
         tone="error"
         title="The audit could not be loaded"
         actions={
           <>
-            <button type="button" className="btn" onClick={retry}>
+            <button type="button" className="btn btn-primary" onClick={retry}>
               Try again
             </button>
             {back}
@@ -50,6 +53,7 @@ export function AuditScreen({ id }: { id: string }) {
       >
         <p>Check that the app is still running.</p>
       </StatePanel>
+      </div>
     );
   }
 
@@ -65,6 +69,7 @@ export function AuditScreen({ id }: { id: string }) {
     return (
       <>
         <JobHeader job={job} />
+        <div className="container section">
         <StatePanel
           level={2}
           tone="error"
@@ -78,6 +83,7 @@ export function AuditScreen({ id }: { id: string }) {
         >
           <p>{job.error || 'No reason was recorded.'}</p>
         </StatePanel>
+        </div>
       </>
     );
   }
@@ -85,7 +91,7 @@ export function AuditScreen({ id }: { id: string }) {
   return (
     <>
       {failed && (
-        <p className="note" role="status">
+        <p className="container note" role="status">
           The app is not responding. Trying again.
         </p>
       )}

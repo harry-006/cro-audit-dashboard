@@ -67,7 +67,7 @@ describe('report text', () => {
   it('links only to web addresses and this app', () => {
     for (const tab of ['', 'tab=tracking', 'tab=screens', 'tab=files']) {
       url.query = tab;
-      for (const href of hrefs(full())) expect(href).toMatch(/^(\?|https?:\/\/|\/api\/audits\/)/);
+      for (const href of hrefs(full())) expect(href).toMatch(/^(\?|https?:\/\/|\/api\/audits\/|\/$)/);
     }
     url.query = 'tab=tracking';
     expect(hrefs(full())).toContain('https://shop.example/cart');

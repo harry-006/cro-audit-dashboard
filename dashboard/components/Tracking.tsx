@@ -39,13 +39,13 @@ export function Tracking({ tracking }: { tracking: Report['tracking'] }) {
   return (
     <>
       <h2>What fires on the homepage</h2>
+      {!has_analytics && (
+        <StatePanel title="No analytics found on the homepage">
+          <p>No analytics tool was seen loading, so visits and conversions may not be recorded.</p>
+        </StatePanel>
+      )}
       <div className="split">
-        <div className="region">
-          {!has_analytics && (
-            <StatePanel title="No analytics found on the homepage">
-              <p>No analytics tool was seen loading, so visits and conversions may not be recorded.</p>
-            </StatePanel>
-          )}
+        <div className="card region">
           {tools.length > 0 ? (
             <table className="table">
               <thead>
@@ -74,7 +74,7 @@ export function Tracking({ tracking }: { tracking: Report['tracking'] }) {
           )}
           <p className="note">The audit sees which tags load, not the numbers behind them.</p>
         </div>
-        <div className="region">
+        <div className="card region">
           <div className="region__head">
             <h3>Issues</h3>
             <p className="note">Raw inventory, not reviewed</p>

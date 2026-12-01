@@ -13,9 +13,14 @@ export function Categories({ categories }: { categories: Report['categories'] })
     );
   }
   const missing = rows.filter((row) => row.score === null).map((row) => row.name);
+  // The kit allows one highlight per figure: the category to look at first.
+  const lowest = rows.reduce<(typeof rows)[number] | null>(
+    (low, row) => (row.score !== null && (low === null || row.score < low.score!) ? row : low),
+    null,
+  );
   const rounded = rows.some((row) => !Number.isInteger(row.weight));
   return (
-    <div className="bars">
+    <figure className="figure bars">
       <div role="table" aria-label="Category scores" className="bars__table">
         <div className="bars__head" role="row">
           <span role="columnheader">Category</span>
@@ -28,7 +33,7 @@ export function Categories({ categories }: { categories: Report['categories'] })
         {rows.map((row) => (
           <div
             key={row.name}
-            className={row.score === null ? 'bar bar--missing' : 'bar'}
+            className={row.score === null ? 'bar bar--missing' : row === lowest ? 'bar bar--lowest' : 'bar'}
             role="row"
             style={{ '--v': row.score ?? 0 } as CSSProperties}
           >
@@ -45,12 +50,13 @@ export function Categories({ categories }: { categories: Report['categories'] })
           </div>
         ))}
       </div>
-      <p className="bars__foot">
+      <figcaption className="bars__foot">
         {missing.length === 0
           ? 'Scores out of 100. Bars start at zero.'
           : `Not scored: ${missing.join(', ')}. The other weights were rescaled to total 100%.`}
         {rounded && ' Weights are shown rounded.'}
-      </p>
-    </div>
+        {lowest && ` Highlighted: ${lowest.name}, the lowest score.`}
+      </figcaption>
+    </figure>
   );
 }

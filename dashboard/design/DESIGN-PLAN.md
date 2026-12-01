@@ -1,3 +1,5 @@
+> **Superseded on 1 December 2026.** The app now follows the Geeks of Digital brand and UI kit v1.0 (`../styles/tokens.css`). The Coral mockups here are kept for history.
+
 # CRO audit dashboard: UI design plan
 
 Status: draft for owner review. Covers Tasks 1, 7 and 8 of

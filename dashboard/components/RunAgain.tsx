@@ -25,7 +25,7 @@ export function RunAgain({ onRunAgain }: { onRunAgain: () => void | Promise<void
       {/* aria-disabled rather than disabled, so the button keeps keyboard focus while starting. */}
       <button
         type="button"
-        className="btn btn--quiet run-again__btn"
+        className="btn btn-secondary run-again__btn"
         onClick={run}
         aria-busy={pending || undefined}
         aria-disabled={pending || undefined}

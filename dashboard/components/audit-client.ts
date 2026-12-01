@@ -9,7 +9,7 @@ const STEPS: { step: Step; name: string; detail: string }[] = [
   { step: 'crawl', name: 'Crawl the site', detail: 'Finds the homepage and the pages it links to' },
   { step: 'capture', name: 'Capture the homepage', detail: 'Desktop and phone screenshots, rendered page' },
   { step: 'tracking', name: 'Check tracking', detail: 'Analytics tags on the page' },
-  { step: 'analysis', name: 'Analysis', detail: 'Claude reviews the capture, then a skeptic checks each finding' },
+  { step: 'analysis', name: 'Analysis', detail: 'Claude reviews the capture, then a sceptic checks each finding' },
   { step: 'validate', name: 'Check the report', detail: 'Validates the report, with one repair if needed' },
 ];
 

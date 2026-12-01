@@ -77,7 +77,7 @@ export function Findings({ auditId, findings, emptyAction }: Props) {
         <StatePanel
           title={`No ${view.priority?.toLowerCase()} findings`}
           actions={
-            <QueryLink className="link" href={href({ priority: null, finding: null })}>
+            <QueryLink className="text-link" href={href({ priority: null, finding: null })}>
               Show all findings
             </QueryLink>
           }
@@ -86,7 +86,7 @@ export function Findings({ auditId, findings, emptyAction }: Props) {
         </StatePanel>
       ) : (
         <div className={drilled ? 'ledger is-drilled' : 'ledger'}>
-          <div className="ledger__list" ref={list}>
+          <div className="card ledger__list" ref={list}>
             <table className="table table--stack">
               <thead>
                 <tr>

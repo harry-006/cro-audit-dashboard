@@ -56,9 +56,10 @@ export function AuditForm() {
             aria-describedby="url-help"
             aria-invalid={error?.address || undefined}
           />
-          <button className="btn" type="submit" disabled={pending} aria-busy={pending || undefined}>
+          <button className="btn btn-primary" type="submit" disabled={pending} aria-busy={pending || undefined}>
             {pending && <span className="spinner" aria-hidden="true" />}
             {pending ? 'Starting' : 'Run audit'}
+            {!pending && <span aria-hidden="true">→</span>}
           </button>
         </div>
         <p id="url-help" className={error ? 'help help--error' : 'help'} role={error ? 'alert' : undefined}>

@@ -1,5 +1,0 @@
-/* Served locally. Run `npm run fonts` once; without the files the system fallbacks apply. */
-@font-face { font-family: "General Sans"; font-weight: 400; font-display: swap; src: url("/fonts/general-sans-400.woff2") format("woff2"); }
-@font-face { font-family: "General Sans"; font-weight: 500; font-display: swap; src: url("/fonts/general-sans-500.woff2") format("woff2"); }
-@font-face { font-family: "General Sans"; font-weight: 600; font-display: swap; src: url("/fonts/general-sans-600.woff2") format("woff2"); }
-@font-face { font-family: "Geist Mono"; font-weight: 400; font-display: swap; src: url("/fonts/geist-mono-400.woff2") format("woff2"); }

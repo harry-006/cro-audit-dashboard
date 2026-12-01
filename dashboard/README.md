@@ -13,7 +13,6 @@ the Python capture scripts in `../skills/` and the `claude` command.
 
 ```bash
 npm install
-npm run fonts                          # downloads the two typefaces
 ../skills/cro/scripts/cro-py doctor.py # builds the Python env and headless browser
 cp .env.example .env                   # optional: add a PageSpeed key
 ```

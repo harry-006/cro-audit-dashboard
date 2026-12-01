@@ -3,6 +3,7 @@
 import { Suspense, type KeyboardEvent, type ReactNode } from 'react';
 import type { EmailFlag, Job, Report } from '@/lib/types';
 import { Categories } from './Categories';
+import { Crumbs } from './Crumbs';
 import { EmailWarnings } from './EmailWarnings';
 import { Files } from './Files';
 import { Findings } from './Findings';
@@ -52,7 +53,10 @@ export function ReportView({ data, onRunAgain }: ReportViewProps) {
 function Header({ job, children }: { job: Job; children?: ReactNode }) {
   const url = safeHttpUrl(job.url);
   return (
-    <div className="head">
+    <div className="band">
+      <div className="container hero hero--compact">
+        <Crumbs current={siteLabel(job.url)} />
+        <div className="head">
       <div>
         <h1>{siteLabel(job.url)}</h1>
         <dl className="head__meta">
@@ -75,6 +79,8 @@ function Header({ job, children }: { job: Job; children?: ReactNode }) {
         </dl>
       </div>
       {children && <div className="actions">{children}</div>}
+        </div>
+      </div>
     </div>
   );
 }
@@ -95,6 +101,7 @@ function Unreadable({
   return (
     <>
       <Header job={job} />
+      <div className="container section report-body">
       <EmailWarnings emails={emails} />
       <StatePanel
         level={2}
@@ -103,7 +110,7 @@ function Unreadable({
         actions={
           <>
             {hasMarkdown && (
-              <a className="btn btn--quiet" href={markdown} download>
+              <a className="btn btn-secondary" href={markdown} download>
                 Download FULL-AUDIT.md
               </a>
             )}
@@ -118,6 +125,7 @@ function Unreadable({
         </p>
         <pre className="cli">{message}</pre>
       </StatePanel>
+      </div>
     </>
   );
 }
@@ -143,7 +151,7 @@ function Readable({ job, report, runAgain }: { job: Job; report: Report; runAgai
     <>
       <Header job={job}>
         <QueryLink
-          className="btn btn--quiet"
+          className="btn btn-secondary"
           href={href({ tab: 'files' })}
           onClick={() => document.getElementById('report-tabs')?.scrollIntoView({ block: 'start' })}
         >
@@ -152,6 +160,7 @@ function Readable({ job, report, runAgain }: { job: Job; report: Report; runAgai
         {runAgain}
       </Header>
 
+      <div className="container section report-body">
       <EmailWarnings emails={report.emails} />
 
       <section className="summary" aria-label="Score">
@@ -161,14 +170,14 @@ function Readable({ job, report, runAgain }: { job: Job; report: Report; runAgai
 
       <div className="tabbed">
         <Tabs active={view.tab} href={(tab) => href({ tab })} />
-        <section className="region" id="report-panel" role="tabpanel" aria-labelledby={`report-tab-${view.tab}`}>
+        <section className="panel" id="report-panel" role="tabpanel" aria-labelledby={`report-tab-${view.tab}`}>
           {panels[view.tab]}
         </section>
       </div>
 
       {/* Outside the tabs on purpose: what was not checked is never hidden. */}
       {gaps.length > 0 && (
-        <section className="gaps" aria-labelledby="report-gaps">
+        <section className="card soft gaps" aria-labelledby="report-gaps">
           <h2 id="report-gaps">What this audit could not check</h2>
           <ul className="plain">
             {gaps.map((gap) => (
@@ -177,6 +186,7 @@ function Readable({ job, report, runAgain }: { job: Job; report: Report; runAgai
           </ul>
         </section>
       )}
+      </div>
     </>
   );
 }

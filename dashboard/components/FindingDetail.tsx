@@ -51,8 +51,8 @@ type Props = {
 
 export function FindingDetail({ auditId, finding, backHref, ref }: Props) {
   return (
-    <aside className="detail" aria-labelledby="finding-title" ref={ref}>
-      <QueryLink className="link detail__back" href={backHref}>
+    <aside className="card raised detail" aria-labelledby="finding-title" ref={ref}>
+      <QueryLink className="text-link detail__back" href={backHref}>
         Back to findings
       </QueryLink>
       <div className="detail__tags">
@@ -89,7 +89,7 @@ export function FindingDetail({ auditId, finding, backHref, ref }: Props) {
           <dd>{finding.effort || 'Not recorded'}</dd>
         </div>
         <div>
-          <dt>Skeptic</dt>
+          <dt>Sceptic</dt>
           <dd>{skepticText(finding.skeptic_verdict)}</dd>
         </div>
       </dl>

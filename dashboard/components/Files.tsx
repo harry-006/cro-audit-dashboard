@@ -5,7 +5,7 @@ export function Files({ auditId, report }: { auditId: string; report: Pick<Repor
   return (
     <>
       <h2>Report files</h2>
-      <ul className="files">
+      <ul className="card files">
         {DOWNLOADS.map(({ name, what }) => {
           const flags = emailsInFile(report.emails, name);
           return (
@@ -23,7 +23,7 @@ export function Files({ auditId, report }: { auditId: string; report: Pick<Repor
               {isNotWritten(report.gaps, name) ? (
                 <span className="note">Not written</span>
               ) : (
-                <a className="btn btn--quiet" href={fileUrl(auditId, name)} download aria-label={`Download ${name}`}>
+                <a className="btn btn-secondary btn-sm" href={fileUrl(auditId, name)} download aria-label={`Download ${name}`}>
                   Download
                 </a>
               )}

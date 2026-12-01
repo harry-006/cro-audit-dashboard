@@ -23,9 +23,9 @@ function Score({ id }: { id: string }) {
 }
 
 function Status({ job }: { job: Job }) {
-  if (job.step === 'done') return <span className="tag">Done</span>;
-  if (job.step === 'failed') return <span className="tag tag--failed">Failed</span>;
-  return <span className="tag tag--running">Running</span>;
+  if (job.step === 'done') return <span className="chip">Done</span>;
+  if (job.step === 'failed') return <span className="chip chip--failed">Failed</span>;
+  return <span className="chip white">Running</span>;
 }
 
 export function History() {
@@ -34,7 +34,7 @@ export function History() {
   return (
     <section className="region" aria-labelledby="past" aria-busy={!jobs && !failed}>
       <div className="region__head">
-        <h2 id="past">Past audits</h2>
+        <h2 id="past">Past audits.</h2>
         <p className="note">Saved in dashboard/data/audits on this computer</p>
       </div>
       {!jobs && !failed && (
@@ -52,7 +52,7 @@ export function History() {
           tone="error"
           title="Past audits could not be read"
           actions={
-            <button type="button" className="btn btn--quiet" onClick={retry}>
+            <button type="button" className="btn btn-secondary" onClick={retry}>
               Try again
             </button>
           }
@@ -66,6 +66,7 @@ export function History() {
         </StatePanel>
       )}
       {jobs && jobs.length > 0 && (
+        <div className="card history-card">
         <table className="table history">
           <thead>
             <tr>
@@ -98,6 +99,7 @@ export function History() {
             ))}
           </tbody>
         </table>
+        </div>
       )}
     </section>
   );

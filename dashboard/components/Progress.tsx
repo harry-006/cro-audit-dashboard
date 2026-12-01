@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import type { Job } from '@/lib/types';
 import { elapsed, stepStates } from './audit-client';
+import { Crumbs } from './Crumbs';
 import { formatDate, siteLabel } from './report-logic';
 
 export function JobHeader({ job, running }: { job: Job; running?: boolean }) {
@@ -14,7 +15,10 @@ export function JobHeader({ job, running }: { job: Job; running?: boolean }) {
   }, [running]);
 
   return (
-    <div className="head">
+    <div className="band">
+      <div className="container hero hero--compact">
+        <Crumbs current={siteLabel(job.url)} />
+        <div className="head">
       <div>
         <h1>{siteLabel(job.url)}</h1>
         <dl className="head__meta">
@@ -34,6 +38,8 @@ export function JobHeader({ job, running }: { job: Job; running?: boolean }) {
           </div>
         </dl>
       </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -44,9 +50,9 @@ export function Progress({ job }: { job: Job }) {
   return (
     <>
       <JobHeader job={job} running />
-      <section className="region" aria-labelledby="steps">
+      <section className="container section" aria-labelledby="steps">
         <div className="region__head">
-          <h2 id="steps">Steps</h2>
+          <h2 id="steps">Steps.</h2>
           <p className="note">Updates every 3 seconds. Closing this page does not stop the audit.</p>
         </div>
         <ol className="steps">
