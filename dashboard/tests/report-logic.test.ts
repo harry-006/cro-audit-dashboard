@@ -4,9 +4,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
-  categoryRows, DOWNLOADS, emailsInFile, fileUrl, findingsSummary, formatDate, gapLines, isNotCaptured,
-  isNotWritten, parseMeasure, readView, safeHttpUrl, selectFindings, servedImage, siteLabel, skepticText,
-  sortFindings, splitEmails, viewHref,
+  byImportance, categoryRows, DOWNLOADS, emailsInFile, fileUrl, findingsSummary, formatDate, gapLines, isNotCaptured,
+  isNotWritten, lowestCategory, parseMeasure, planWording, ratingBand, reachWording, readView, safeHttpUrl, selectFindings, servedImage,
+  siteLabel, skepticText, sortFindings, splitBottomLine, splitEmails, viewHref,
 } from '../components/report-logic';
 import { readReport } from '../lib/report';
 import type { Finding, Report } from '../lib/types';
@@ -25,6 +25,11 @@ describe('URL state', () => {
 
   it('reads the tab, priority and finding', () => {
     expect(view('tab=speed&priority=high&finding=F-02')).toEqual({ tab: 'speed', priority: 'High', finding: 'F-02' });
+  });
+
+  it('reads the plan and review tabs', () => {
+    expect(view('tab=plan').tab).toBe('plan');
+    expect(view('tab=review').tab).toBe('review');
   });
 
   it('ignores values it does not know', () => {
@@ -50,6 +55,13 @@ describe('findings', () => {
   it('sorts by priority, then by id as numbers', () => {
     expect(sortFindings(list).map((f) => f.id)).toEqual(['F-9', 'F-11', 'F-2', 'F-10']);
     expect(list[0].id).toBe('F-10');
+  });
+
+  it('orders by importance, keeping the audit order within a priority', () => {
+    expect(byImportance(list).map((f) => f.id)).toEqual(['F-9', 'F-11', 'F-2', 'F-10']);
+    const listed = [finding('F-7', 'Medium'), finding('F-5', 'Medium'), finding('F-8', 'Critical')];
+    expect(byImportance(listed).map((f) => f.id)).toEqual(['F-8', 'F-7', 'F-5']);
+    expect(listed[0].id).toBe('F-7');
   });
 
   it('selects the first visible finding when the URL names none', () => {
@@ -153,6 +165,18 @@ describe('summary', () => {
     expect(categoryRows([])).toEqual([]);
   });
 
+  it('places a score in the rating bands of the scoring rules', () => {
+    expect([0, 29, 30, 69, 70, 89, 90, 100].map((score) => ratingBand(score)![0])).toEqual(
+      ['Critical', 'Critical', 'Weak', 'Moderate', 'Strong', 'Strong', 'Exceptional', 'Exceptional'],
+    );
+  });
+
+  it('picks the first lowest scored category', () => {
+    const rows = categoryRows([{ name: 'UX', score: 40, weight: 50 }, { name: 'Copy', score: 40, weight: 50 }]);
+    expect(lowestCategory(rows)?.name).toBe('UX');
+    expect(lowestCategory([])).toBeNull();
+  });
+
   it('words the skeptic verdict', () => {
     expect(skepticText('DOWNGRADE')).toBe('Downgraded');
     expect(skepticText('DOWNGRADE (merged F-01 and F-02)')).toBe('Downgraded (merged F-01 and F-02)');
@@ -224,5 +248,36 @@ describe('email flags', () => {
   it('finds the flags for one file', () => {
     expect(emailsInFile(flags, 'findings.json')).toHaveLength(2);
     expect(emailsInFile(flags, 'ACTION-PLAN.md')).toEqual([]);
+  });
+});
+
+describe('bottom line, scores and plan wording', () => {
+  it('takes a quoted next step out of the bottom line once', () => {
+    const nextStep = { text: 'First fix it.', source: 'bottom-line' as const };
+    expect(splitBottomLine({ bottomLine: 'A.\n\nB. First fix it.', nextStep })).toEqual({
+      paragraphs: ['A.', 'B.'], nextStep: 'First fix it.',
+    });
+    expect(splitBottomLine({ bottomLine: 'A.', nextStep: { text: 'Do it.', source: 'stated' } }).paragraphs).toEqual(['A.']);
+    expect(splitBottomLine(undefined)).toEqual({ paragraphs: [], nextStep: null });
+  });
+
+  it('says nothing is left only at 10', () => {
+    const score = { key: 'tracking' as const, basis: '', toReach10: [] };
+    expect(reachWording({ ...score, value: 10 }).note).toBe('Nothing is left to do on this measure.');
+    expect(reachWording({ ...score, value: 9.9 }).note).toContain('below 10');
+    expect(reachWording({ ...score, value: 10, toReach10: [{ findingId: null, text: 'x' }] }).heading).toBe('Still listed');
+  });
+
+  it('names only the parts of an experiment that no entry recorded', () => {
+    const entry = {
+      id: null, title: 't', priority: null, hypothesis: 'h', findingIds: [], change: null, steps: [],
+      metric: null, duration: null, decide: null, method: null,
+    };
+    expect(planWording({ source: 'action-plan', experiments: [entry] }).note).toBe(
+      'No metric, duration or decision rule was recorded, so these are proposed changes, not experiments.',
+    );
+    const whole = { ...entry, metric: 'm', duration: 'd', decide: 'k' };
+    expect(planWording({ source: 'experiments.json', experiments: [whole] })).toEqual({ title: 'Experiment plan', note: '' });
+    expect(planWording({ source: 'action-plan', experiments: [whole] }).title).toBe('Proposed changes');
   });
 });

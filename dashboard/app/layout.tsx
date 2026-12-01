@@ -2,8 +2,11 @@ import '@fontsource-variable/plus-jakarta-sans';
 import '@fontsource-variable/jetbrains-mono';
 import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
+import { cookies } from 'next/headers';
 import type { ReactNode } from 'react';
+import { LogoutButton } from '@/components/LogoutButton';
 import { HomeLink, RunningLink } from '@/components/RunningLink';
+import { COOKIE, isValidSession } from '@/lib/auth';
 import '@/styles/globals.css';
 
 export const metadata: Metadata = {
@@ -13,7 +16,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#fdfdfb' };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const signedIn = isValidSession((await cookies()).get(COOKIE)?.value);
   return (
     <html lang="en-GB">
       <body>
@@ -27,10 +31,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <img src="/brand/god-badge.png" width={36} height={36} alt="" />
               <span className="wordmark">Geeks of Digital</span>
             </Link>
-            <nav className="nav" aria-label="Main">
-              <HomeLink />
-              <RunningLink />
-            </nav>
+            {signedIn && (
+              <nav className="nav" aria-label="Main">
+                <HomeLink />
+                <RunningLink />
+                <LogoutButton />
+              </nav>
+            )}
           </div>
         </header>
         <main id="main">{children}</main>

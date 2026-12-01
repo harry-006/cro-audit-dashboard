@@ -11,8 +11,8 @@ const LAB = [
 function Lab({ label, text }: { label: string; text: string | undefined }) {
   const measure = text ? parseMeasure(text) : null;
   return (
-    <div>
-      <dt className="eyebrow">{label}</dt>
+    <div className="card">
+      <dt className="label">{label}</dt>
       {measure?.value ? (
         <>
           <dd>
@@ -30,8 +30,8 @@ function Lab({ label, text }: { label: string; text: string | undefined }) {
 
 function RealUsers({ speed }: { speed: SpeedData }) {
   return (
-    <div>
-      <dt className="eyebrow">Real-user data</dt>
+    <div className="card">
+      <dt className="label">Real-user data</dt>
       {speed.field_data ? (
         <dd className="field-data">
           <ul>
@@ -74,7 +74,7 @@ export function Speed({ speed }: { speed: SpeedData | null }) {
   return (
     <>
       <h2>Homepage speed, one lab run</h2>
-      <dl className="card statrow stats">
+      <dl className="statrow stats">
         {LAB.map(([key, label]) => (
           <Lab key={key} label={label} text={speed.lab[key]} />
         ))}

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { signInAgain } from './audit-client';
 
 type State<T> = { data?: T; status?: number; failed: boolean };
 
@@ -21,6 +22,10 @@ export function usePoll<T>(url: string, delay: (data: T) => number | null) {
         const response = await fetch(url, { cache: 'no-store' });
         if (response.status === 404) {
           if (!stopped) setState({ status: 404, failed: true });
+          return;
+        }
+        if (response.status === 401) {
+          if (!stopped) signInAgain();
           return;
         }
         if (!response.ok) throw new Error(String(response.status));

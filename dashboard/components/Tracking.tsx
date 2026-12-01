@@ -45,36 +45,51 @@ export function Tracking({ tracking }: { tracking: Report['tracking'] }) {
         </StatePanel>
       )}
       <div className="split">
-        <div className="card region">
-          {tools.length > 0 ? (
-            <table className="table">
-              <thead>
-                <tr>
-                  <th scope="col">Tool</th>
-                  <th scope="col">ID</th>
-                </tr>
-              </thead>
-              <tbody>
-                {tools.map((tool, index) => (
-                  <tr key={index}>
-                    <td>{tool.vendor}</td>
-                    <td>
-                      {tool.ids.length > 0 ? (
-                        <span className="tool-ids">{tool.ids.join(', ')}</span>
-                      ) : (
-                        <span className="muted">No ID seen</span>
-                      )}
-                    </td>
+        <div className="stack">
+          <div className="card">
+            <h3>Tools seen</h3>
+            {tools.length > 0 ? (
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th scope="col">Tool</th>
+                    <th scope="col">ID</th>
                   </tr>
+                </thead>
+                <tbody>
+                  {tools.map((tool, index) => (
+                    <tr key={index}>
+                      <td>{tool.vendor}</td>
+                      <td>
+                        {tool.ids.length > 0 ? (
+                          <span className="tool-ids">{tool.ids.join(', ')}</span>
+                        ) : (
+                          <span className="muted">No ID seen</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <p className="note">The inventory lists no tools.</p>
+            )}
+            <p className="note">The audit sees which tags load, not the numbers behind them.</p>
+          </div>
+          <div className="card">
+            <h3>Access to ask for</h3>
+            {access_requests.length > 0 ? (
+              <ul className="plain">
+                {access_requests.map((request, index) => (
+                  <li key={index}>{request}</li>
                 ))}
-              </tbody>
-            </table>
-          ) : (
-            has_analytics && <p className="note">The inventory lists no tools.</p>
-          )}
-          <p className="note">The audit sees which tags load, not the numbers behind them.</p>
+              </ul>
+            ) : (
+              <p className="note">Nothing is listed.</p>
+            )}
+          </div>
         </div>
-        <div className="card region">
+        <div className="card">
           <div className="region__head">
             <h3>Issues</h3>
             <p className="note">Raw inventory, not reviewed</p>
@@ -93,16 +108,6 @@ export function Tracking({ tracking }: { tracking: Report['tracking'] }) {
             </ul>
           ) : (
             <p className="note">The inventory lists no issues.</p>
-          )}
-          <h3>Access to ask for</h3>
-          {access_requests.length > 0 ? (
-            <ul className="plain">
-              {access_requests.map((request, index) => (
-                <li key={index}>{request}</li>
-              ))}
-            </ul>
-          ) : (
-            <p className="note">Nothing is listed.</p>
           )}
         </div>
       </div>

@@ -1,3 +1,5 @@
+import type { Insights } from './insights';
+
 export type Step =
   | 'queued'
   | 'crawl'
@@ -8,6 +10,9 @@ export type Step =
   | 'done'
   | 'failed';
 
+/** Who asked for the audit, from the form. */
+export type Lead = { name: string; email: string };
+
 export type Job = {
   id: string;
   url: string;
@@ -16,6 +21,9 @@ export type Job = {
   error?: string;
   conversions?: number;
   cvr?: number;
+  lead?: Lead;
+  /** Set when the report is sample data: `source` is the site it really describes. */
+  sample?: { source: string };
 };
 
 export type Finding = {
@@ -77,4 +85,6 @@ export type Report = {
   speed: Speed | null;
   gaps: string[];
   emails: EmailFlag[];
+  /** Bottom line, experiments, research plan, scores out of 10 and review summary. `readReport` always sets it. */
+  insights?: Insights;
 };

@@ -51,48 +51,50 @@ type Props = {
 
 export function FindingDetail({ auditId, finding, backHref, ref }: Props) {
   return (
-    <aside className="card raised detail" aria-labelledby="finding-title" ref={ref}>
+    <aside className="detail" aria-labelledby="finding-title" ref={ref}>
       <QueryLink className="text-link detail__back" href={backHref}>
         Back to findings
       </QueryLink>
-      <div className="detail__tags">
-        <Tag word={finding.priority} />
-        <span className="f-id">{finding.id}</span>
+      <div className="card raised">
+        <div className="detail__tags">
+          <Tag word={finding.priority} />
+          <span className="f-id">{finding.id}</span>
+        </div>
+        <h3 id="finding-title" tabIndex={-1}>
+          {finding.title}
+        </h3>
+        <dl className="meta">
+          <div>
+            <dt>Category</dt>
+            <dd>{finding.category || 'Not recorded'}</dd>
+          </div>
+          <div>
+            <dt>Effort</dt>
+            <dd>{finding.effort || 'Not recorded'}</dd>
+          </div>
+          <div>
+            <dt>Sceptic</dt>
+            <dd>{skepticText(finding.skeptic_verdict)}</dd>
+          </div>
+        </dl>
       </div>
-      <h3 id="finding-title" tabIndex={-1}>
-        {finding.title}
-      </h3>
-      <section>
-        <h4>Problem</h4>
+      <section className="card">
+        <h4 className="label">Problem</h4>
         <p>{finding.problem || 'Not recorded.'}</p>
       </section>
-      <section>
-        <h4>Evidence</h4>
+      <section className="card">
+        <h4 className="label">Why it costs sales</h4>
+        <p>{finding.why_it_costs_sales || 'Not recorded.'}</p>
+      </section>
+      <section className="card soft">
+        <h4 className="label">Fix</h4>
+        <p>{finding.fix || 'Not recorded.'}</p>
+      </section>
+      <section className="card">
+        <h4 className="label">Evidence</h4>
         <p>{finding.evidence || 'Not recorded.'}</p>
         <Evidence key={finding.evidence_image} auditId={auditId} name={finding.evidence_image} />
       </section>
-      <section>
-        <h4>Why it costs sales</h4>
-        <p>{finding.why_it_costs_sales || 'Not recorded.'}</p>
-      </section>
-      <section>
-        <h4>Fix</h4>
-        <p>{finding.fix || 'Not recorded.'}</p>
-      </section>
-      <dl className="meta">
-        <div>
-          <dt>Category</dt>
-          <dd>{finding.category || 'Not recorded'}</dd>
-        </div>
-        <div>
-          <dt>Effort</dt>
-          <dd>{finding.effort || 'Not recorded'}</dd>
-        </div>
-        <div>
-          <dt>Sceptic</dt>
-          <dd>{skepticText(finding.skeptic_verdict)}</dd>
-        </div>
-      </dl>
     </aside>
   );
 }

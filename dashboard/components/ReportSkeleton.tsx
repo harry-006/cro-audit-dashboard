@@ -11,14 +11,45 @@ export function ReportSkeleton() {
         </div>
       </div>
       <div className="container section report-body" aria-hidden="true">
-        <div className="statrow">
-          {[1, 2, 3, 4].map((index) => (
-            <span key={index} className="skel skel--figure skel--w60" />
-          ))}
+        <div className="card">
+          <span className="skel skel--w25" />
+          <span className="skel skel--w80" />
+          <span className="skel skel--w60" />
         </div>
-        <div className="figure bars">
-          {['w80', 'w60', 'w80', 'w40', 'w60', 'w80', 'w25'].map((width, index) => (
-            <span key={index} className={`skel skel--${width}`} />
+        <div className="glance">
+          <div className="card glance__score">
+            <span className="skel skel--w40" />
+            <span className="skel skel--figure skel--w60" />
+            <span className="skel skel--w80" />
+          </div>
+          <div className="glance__side">
+            <ul className="counts">
+              {[1, 2, 3, 4].map((index) => (
+                <li key={index}>
+                  <div className="card counts__tile">
+                    <span className="skel skel--w60" />
+                    <span className="skel skel--figure skel--w40" />
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <div className="facts">
+              {[1, 2, 3].map((index) => (
+                <div key={index} className="card">
+                  <span className="skel skel--w60" />
+                  <span className="skel skel--figure skel--w80" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="first">
+          {[1, 2, 3].map((index) => (
+            <div key={index} className="card">
+              <span className="skel skel--w25" />
+              <span className="skel skel--w80" />
+              <span className="skel skel--w60" />
+            </div>
           ))}
         </div>
       </div>

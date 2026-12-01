@@ -1,17 +1,22 @@
 'use client';
 
-import { Suspense, type KeyboardEvent, type ReactNode } from 'react';
+import { Suspense, useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { EmailFlag, Job, Report } from '@/lib/types';
+import { BottomLine } from './BottomLine';
 import { Categories } from './Categories';
 import { Crumbs } from './Crumbs';
+import { DownloadPdf } from './DownloadPdf';
 import { EmailWarnings } from './EmailWarnings';
 import { Files } from './Files';
 import { Findings } from './Findings';
+import { FixFirst } from './FixFirst';
+import { Plan } from './Plan';
 import { fileUrl, formatDate, gapLines, safeHttpUrl, siteLabel, TABS, type Tab } from './report-logic';
 import { go, QueryLink, useReportUrl } from './report-url';
 import { ReportSkeleton } from './ReportSkeleton';
+import { ReviewNotes } from './ReviewNotes';
 import { RunAgain } from './RunAgain';
-import { ScoreSummary } from './ScoreSummary';
+import { ScoreSummary, showTabs } from './ScoreSummary';
 import { Screenshots } from './Screenshots';
 import { Speed } from './Speed';
 import { StatePanel } from './StatePanel';
@@ -61,9 +66,17 @@ function Header({ job, children }: { job: Job; children?: ReactNode }) {
         <h1>{siteLabel(job.url)}</h1>
         <dl className="head__meta">
           <div>
-            <dt>Audited</dt>
+            <dt>{job.sample ? 'Submitted' : 'Audited'}</dt>
             <dd suppressHydrationWarning>{formatDate(job.createdAt)}</dd>
           </div>
+          {job.lead && (
+            <div>
+              <dt>Contact</dt>
+              <dd>
+                {job.lead.name}, {job.lead.email}
+              </dd>
+            </div>
+          )}
           <div>
             <dt>Page</dt>
             <dd>
@@ -133,6 +146,8 @@ function Unreadable({
 function Readable({ job, report, runAgain }: { job: Job; report: Report; runAgain: ReactNode }) {
   const { view, href } = useReportUrl();
   const gaps = gapLines(report);
+  // Why the header's button made no PDF. Shown below the header, where there is room for it.
+  const [pdfError, setPdfError] = useState('');
 
   const panels: Record<Tab, ReactNode> = {
     findings: (
@@ -141,32 +156,46 @@ function Readable({ job, report, runAgain }: { job: Job; report: Report; runAgai
         <Findings auditId={job.id} findings={report.findings} emptyAction={runAgain} />
       </>
     ),
+    plan: <Plan report={report} />,
     screens: <Screenshots auditId={job.id} gaps={report.gaps} />,
     tracking: <Tracking tracking={report.tracking} />,
     speed: <Speed speed={report.speed} />,
     files: <Files auditId={job.id} report={report} />,
+    review: <ReviewNotes review={report.insights?.review ?? null} />,
   };
 
   return (
     <>
       <Header job={job}>
-        <QueryLink
-          className="btn btn-secondary"
-          href={href({ tab: 'files' })}
-          onClick={() => document.getElementById('report-tabs')?.scrollIntoView({ block: 'start' })}
-        >
-          Download report
+        <DownloadPdf auditId={job.id} onError={setPdfError} />
+        <QueryLink className="btn btn-secondary" href={href({ tab: 'files' })} onClick={showTabs}>
+          Report files
         </QueryLink>
         {runAgain}
       </Header>
 
       <div className="container section report-body">
+      {pdfError && (
+        <StatePanel level={2} tone="error" title="The PDF was not downloaded">
+          <p>{pdfError}</p>
+        </StatePanel>
+      )}
+      {job.sample && (
+        <div className="state" role="note">
+          <h2>Sample report: no audit was run for {siteLabel(job.url)}</h2>
+          <p>
+            The scores, findings, screenshots and downloads below come from an earlier audit of{' '}
+            {siteLabel(job.sample.source)}. Do not send them to anyone as results for {siteLabel(job.url)}. The PDF is
+            marked as a sample on every page.
+          </p>
+        </div>
+      )}
       <EmailWarnings emails={report.emails} />
 
-      <section className="summary" aria-label="Score">
-        <ScoreSummary job={job} report={report} />
-        <Categories categories={report.categories} />
-      </section>
+      <BottomLine insights={report.insights} />
+      <ScoreSummary job={job} report={report} />
+      <FixFirst findings={report.findings} />
+      <Categories categories={report.categories} />
 
       <div className="tabbed">
         <Tabs active={view.tab} href={(tab) => href({ tab })} />
@@ -177,11 +206,15 @@ function Readable({ job, report, runAgain }: { job: Job; report: Report; runAgai
 
       {/* Outside the tabs on purpose: what was not checked is never hidden. */}
       {gaps.length > 0 && (
-        <section className="card soft gaps" aria-labelledby="report-gaps">
-          <h2 id="report-gaps">What this audit could not check</h2>
-          <ul className="plain">
+        <section className="region gaps" aria-labelledby="report-gaps">
+          <h2 id="report-gaps" className="title">
+            What this audit could not check
+          </h2>
+          <ul className="gaps__grid">
             {gaps.map((gap) => (
-              <li key={gap}>{gap}</li>
+              <li key={gap} className="card soft">
+                {gap}
+              </li>
             ))}
           </ul>
         </section>

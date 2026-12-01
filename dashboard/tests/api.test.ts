@@ -8,15 +8,19 @@ import { GET as list, POST } from '../app/api/audits/route';
 import { getJob, jobDir, updateJob } from '../lib/jobs';
 import { findEmails, readReport } from '../lib/report';
 import { startAudit } from '../lib/start';
+import { signIn, signOut } from './fixtures/auth-env';
 
 vi.mock('../lib/report', () => ({ readReport: vi.fn(), findEmails: vi.fn() }));
 vi.mock('../lib/start', () => ({ startAudit: vi.fn() }));
 
 const HOST = '127.0.0.1:3000';
 const SITE = 'http://93.184.216.34/';
+const LEAD = { name: 'Asha Rao', email: 'asha@agency.example' };
 let dir: string;
+let cookie: string;
 
 beforeEach(async () => {
+  cookie = signIn();
   dir = await mkdtemp(path.join(tmpdir(), 'cro-api-'));
   process.env.CRO_DATA_DIR = path.join(dir, 'audits');
   vi.mocked(readReport).mockReset();
@@ -24,18 +28,20 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  signOut();
   delete process.env.CRO_DATA_DIR;
   await rm(dir, { recursive: true, force: true });
 });
 
 const get = (headers: Record<string, string> = {}) =>
-  new Request(`http://${HOST}/api/audits`, { headers: { host: HOST, ...headers } });
+  new Request(`http://${HOST}/api/audits`, { headers: { host: HOST, cookie, ...headers } });
 
 const post = (body: unknown, headers: Record<string, string> = {}) =>
   new Request(`http://${HOST}/api/audits`, {
     method: 'POST',
-    headers: { host: HOST, origin: `http://${HOST}`, 'content-type': 'application/json', ...headers },
-    body: typeof body === 'string' ? body : JSON.stringify(body),
+    headers: { host: HOST, cookie, origin: `http://${HOST}`, 'content-type': 'application/json', ...headers },
+    // Every object body carries valid contact details unless the case sets its own.
+    body: typeof body === 'string' ? body : JSON.stringify(body && { ...LEAD, ...body }),
   });
 
 const one = (id: string) => ({ params: Promise.resolve({ id }) });
@@ -51,7 +57,7 @@ describe('POST /api/audits', () => {
     const res = await POST(post({ url: SITE, conversions: 40, cvr: 2.5 }));
     expect(res.status).toBe(201);
     const { id } = await res.json();
-    expect(await getJob(id)).toMatchObject({ url: SITE, conversions: 40, cvr: 2.5 });
+    expect(await getJob(id)).toMatchObject({ url: SITE, conversions: 40, cvr: 2.5, lead: LEAD });
     expect(startAudit).toHaveBeenCalledExactlyOnceWith(id);
   });
 
@@ -60,6 +66,8 @@ describe('POST /api/audits', () => {
     ['null', 'null'],
     ['missing url', {}],
     ['numeric url', { url: 5 }],
+    ['missing name', { url: SITE, name: '' }],
+    ['bad email', { url: SITE, email: 'nobody' }],
     ['private url', { url: 'http://192.168.1.1' }],
     ['only conversions', { url: SITE, conversions: 40 }],
     ['only cvr', { url: SITE, cvr: 2 }],

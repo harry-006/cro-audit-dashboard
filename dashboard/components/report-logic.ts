@@ -1,3 +1,4 @@
+import type { ExperimentPlan, Insights, ResearchPlan, ScoreOutOfTen } from '@/lib/insights';
 import type { EmailFlag, Finding, Report } from '@/lib/types';
 
 // Pure logic for the report screen. Every string in a report comes from an audit of a
@@ -5,10 +6,12 @@ import type { EmailFlag, Finding, Report } from '@/lib/types';
 
 export const TABS = [
   ['findings', 'Findings'],
+  ['plan', 'Plan and scores'],
   ['screens', 'Screenshots'],
   ['tracking', 'Tracking'],
   ['speed', 'Speed'],
   ['files', 'Files'],
+  ['review', 'Internal review'],
 ] as const;
 export type Tab = (typeof TABS)[number][0];
 
@@ -48,6 +51,12 @@ export function sortFindings(findings: Finding[]): Finding[] {
 
 export const countPriority = (findings: Finding[], priority: Priority) =>
   findings.filter((finding) => finding.priority === priority).length;
+
+/**
+ * Most important first: by priority, and within a priority in the order the audit listed them,
+ * which is the order of its action plan. The client PDF numbers its findings this way too.
+ */
+export const byImportance = (findings: Finding[]) => [...findings].sort((a, b) => rank(a.priority) - rank(b.priority));
 
 /**
  * The rows the filter leaves, and the finding shown beside them. `drilled` is true when the URL
@@ -145,6 +154,24 @@ export function skepticText(value: string): string {
   return known && !/^\w/.test(value.slice(word.length)) ? known + value.slice(word.length) : value || 'Not recorded';
 }
 
+/** The rating bands of skills/cro/references/scoring.md, as [name, lowest, highest]. */
+export const RATING_BANDS = [
+  ['Critical', 0, 29],
+  ['Weak', 30, 49],
+  ['Moderate', 50, 69],
+  ['Strong', 70, 89],
+  ['Exceptional', 90, 100],
+] as const;
+
+export const ratingBand = (score: number) => RATING_BANDS.find(([, , highest]) => score <= highest);
+
+/** The first scored category with the lowest score, or null when none was scored. */
+export const lowestCategory = <Row extends { score: number | null }>(rows: Row[]) =>
+  rows.reduce<Row | null>(
+    (low, row) => (row.score !== null && (low === null || row.score < low.score!) ? row : low),
+    null,
+  );
+
 // ---- Gaps -------------------------------------------------------------------
 
 const normal = (line: string) => line.toLowerCase().replace(/\s+/g, ' ').trim().replace(/[.;]$/, '');
@@ -199,6 +226,78 @@ export function parseMeasure(text: string): { value: string; unit: string; ratin
   const parts = /^(\d[\d.,]*)\s?([A-Za-z%]{0,4})$/.exec(body);
   return parts ? { value: parts[1], unit: parts[2], rating } : { value: body, unit: '', rating };
 }
+
+// ---- Bottom line, scores out of 10 and the plan -----------------------------
+// Shared by the report screen and the client PDF, so that both say the same thing.
+
+/** The bottom line in paragraphs. A next step quoted from it is shown once, as the next step. */
+export function splitBottomLine(insights: Pick<Insights, 'bottomLine' | 'nextStep'> | undefined): {
+  paragraphs: string[];
+  nextStep: string | null;
+} {
+  const next = insights?.nextStep ?? null;
+  let body = insights?.bottomLine ?? '';
+  const at = next?.source === 'bottom-line' ? body.lastIndexOf(next.text) : -1;
+  if (at !== -1) body = body.slice(0, at) + body.slice(at + next!.text.length);
+  return {
+    paragraphs: body.split(/\n{2,}/).map((part) => part.trim()).filter(Boolean),
+    nextStep: next?.text ?? null,
+  };
+}
+
+export const SCORE_NAMES: Record<ScoreOutOfTen['key'], string> = {
+  audit: 'Overall audit',
+  speed: 'Speed',
+  tracking: 'Tracking',
+};
+
+export const capitalised = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** What to say above or instead of the list of things between a score and 10. */
+export function reachWording({ key, value, toReach10 }: ScoreOutOfTen): { heading: string; note: string } {
+  const full = value >= 10;
+  if (toReach10.length === 0) {
+    const none = key === 'audit' ? 'No critical or high priority findings are listed' : 'Nothing specific was listed';
+    return {
+      heading: 'To reach 10',
+      note: full ? 'Nothing is left to do on this measure.' : `${none}, although the score is below 10.`,
+    };
+  }
+  const partial = 'Critical and high priority findings only. Fixing them may not be enough on its own.';
+  return { heading: full ? 'Still listed' : 'To reach 10', note: key === 'audit' && !full ? partial : '' };
+}
+
+const PLAN_FIELDS = [
+  ['hypothesis', 'hypothesis'],
+  ['metric', 'metric'],
+  ['duration', 'duration'],
+  ['decide', 'decision rule'],
+] as const;
+
+/**
+ * The plan's title and what to say about it. Entries read from the action plan are proposed changes,
+ * and the note names the parts of an experiment that none of them recorded.
+ */
+export function planWording({ source, experiments }: ExperimentPlan): { title: string; note: string } {
+  const absent: string[] = PLAN_FIELDS.filter(([key]) => experiments.every((entry) => !entry[key])).map(
+    ([, label]) => label,
+  );
+  const named = absent.length > 1 ? `${absent.slice(0, -1).join(', ')} or ${absent.at(-1)}` : absent[0];
+  const missing = named ? `No ${named} was recorded` : '';
+  if (source === 'experiments.json') {
+    return { title: 'Experiment plan', note: missing ? `${missing}.` : '' };
+  }
+  return {
+    title: 'Proposed changes',
+    note: missing
+      ? `${missing}, so these are proposed changes, not experiments.`
+      : 'These are proposed changes taken from the action plan. Anything not shown for one was not recorded.',
+  };
+}
+
+/** The audit's own heading is used for a site with enough traffic to test. */
+export const researchTitle = (research: ResearchPlan, verdict: string) =>
+  verdict === 'READY' ? research.heading : 'How to check results with low traffic';
 
 // ---- Email flags ------------------------------------------------------------
 

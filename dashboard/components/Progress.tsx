@@ -32,6 +32,14 @@ export function JobHeader({ job, running }: { job: Job; running?: boolean }) {
               <dd className="elapsed">{elapsed(job.createdAt, now)}</dd>
             </div>
           )}
+          {job.lead && (
+            <div>
+              <dt>Contact</dt>
+              <dd>
+                {job.lead.name}, {job.lead.email}
+              </dd>
+            </div>
+          )}
           <div>
             <dt>Traffic numbers</dt>
             <dd>{job.conversions === undefined ? 'Not given' : 'Given'}</dd>
@@ -55,7 +63,7 @@ export function Progress({ job }: { job: Job }) {
           <h2 id="steps">Steps.</h2>
           <p className="note">Updates every 3 seconds. Closing this page does not stop the audit.</p>
         </div>
-        <ol className="steps">
+        <ol className="card steps">
           {stepStates(job.step).map((entry) => (
             <li
               key={entry.step}

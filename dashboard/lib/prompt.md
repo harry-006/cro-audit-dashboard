@@ -36,8 +36,10 @@ the method or the agents name (`scoring.md`, `test-readiness.md`,
   `refs/`.
 - Leave `published_tests` as an empty list: there is no evidence database.
 - Unbranded report: leave out the closing "Want a CRO expert ..." line.
-- Stop after Step 7. The runner validates the files. No Step 8 script, no Step 9
-  results page.
+- Stop after Step 7, plus `experiments.json` (below). The runner validates the
+  files. No Step 8 script, no `results-notes.json` and no results page.
+- In `FULL-AUDIT.md`, end the `## Bottom line` section with its own line
+  `**Next step:**` followed by one sentence: the single thing to do first.
 - Never invent a figure. Numbers about traffic, conversions or detectable lift may
   only be copied from `readiness.txt`. Where a template asks for one that is not
   there, write "not computed".
@@ -84,5 +86,36 @@ Rules the dashboard enforces:
   lists. `id` and `title` are not empty and no two findings share an `id`.
 - `tracking.tools` is the `inventory` list of `tracking.json`; `issues` and
   `access_requests` are copied from `tracking.json`.
+
+## experiments.json shape
+
+After the skeptic and the three files above, write `experiments.json` yourself:
+the experiment plan from Step 9, item 2 of `refs/cro-audit.md`. It is a JSON
+list with one entry for each finding, or group of related findings, worth acting
+on, most important first.
+
+```json
+[{
+  "id": "E1",
+  "title": "string",
+  "priority": "Critical|High|Medium|Low",
+  "hypothesis": "Because we saw ..., we believe ... will ..., for ...",
+  "findings": ["F-01"],
+  "evidence": ["audit"],
+  "method": "ship + baseline|usability test|interviews|A/B test",
+  "metric": "what is measured",
+  "steps": ["string"],
+  "duration": "how long it runs",
+  "decide": "the rule for when to call it, and what result keeps the change"
+}]
+```
+
+- `findings` holds ids from `findings.json`: the findings that support the
+  experiment. `evidence` names the results that show the problem, from `audit`,
+  `speed`, `tracking`, `readiness` and `skeptic`.
+- The method follows the verdict in `readiness.txt`: no A/B test on a
+  NOT_TESTABLE site.
+- Promise no lift. Give no traffic, conversion or lift figure that is not in
+  `readiness.txt`. Leave a value as an empty string rather than guess it.
 
 Finish with the score, the rating and the list of files you wrote.

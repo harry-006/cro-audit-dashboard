@@ -1,5 +1,6 @@
 import { readdir, readFile, realpath, stat } from 'node:fs/promises';
 import path from 'node:path';
+import { plain, readInsights } from './insights';
 import type { EmailFlag, Finding, Report, Speed, Tracking } from './types';
 
 // Everything in an audit folder is derived from a third-party website. Treat it as untrusted data:
@@ -68,8 +69,10 @@ function tryJson(text: string | null): unknown {
 /** The files the dashboard offers for download, then the others whose text the report displays. */
 const OUTPUTS = [
   'findings.json', 'FULL-AUDIT.md', 'ACTION-PLAN.md', 'tracking.json',
-  'pages/home/speed.json', 'pages/home/gaps.txt',
+  'pages/home/speed.json', 'pages/home/gaps.txt', 'experiments.json', 'findings/skeptic.md',
 ];
+/** Read only by insights.ts, which leaves out what cannot be read, so that must not fail the report. */
+const OPTIONAL = ['experiments.json', 'findings/skeptic.md'];
 const CAPTURED = ['raw.html', 'page.html', 'elements.json'];
 // Every repeat is bounded, so a long hostile string cannot stall the match.
 const EMAIL = /[\p{L}\p{N}._+'-]{1,64}@(?:[\p{L}\p{N}-]{1,63}\.){1,8}(?:xn--[a-z0-9-]{2,59}|\p{L}{2,24})/giu;
@@ -128,9 +131,14 @@ export async function findEmails(dir: string): Promise<EmailFlag[]> {
   const root = await auditRoot(dir);
   const files = new Map<string, string[]>();
   for (const name of OUTPUTS) {
-    const text = await readText(root, name);
+    const text = await readText(root, name).catch((error) => {
+      if (OPTIONAL.includes(name)) return null;
+      throw error;
+    });
     if (text === null) continue;
-    for (const address of emailsIn(readableText(name, text))) {
+    const readable = readableText(name, text);
+    // Also as insights.ts shows it: removing Markdown marks can join an address together.
+    for (const address of new Set([...emailsIn(readable), ...emailsIn(plain(readable))])) {
       files.set(address, [...(files.get(address) ?? []), name]);
     }
   }
@@ -383,6 +391,14 @@ export async function readReport(dir: string): Promise<Report> {
   const tracking = await readTracking(root, data.tracking, noticed);
   const speed = await readSpeed(root, noticed);
   const stated = await readStatedGaps(root, noticed);
+  const insights = await readInsights((name) => readText(root, name), {
+    ...score,
+    categories,
+    readiness,
+    findings,
+    speed,
+    gaps: stated,
+  });
   return {
     ...score,
     categories,
@@ -392,5 +408,6 @@ export async function readReport(dir: string): Promise<Report> {
     speed,
     gaps: [...new Set([...stated, ...noticed])],
     emails: await findEmails(root),
+    insights,
   };
 }

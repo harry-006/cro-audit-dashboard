@@ -1,11 +1,11 @@
-import { fail, rejectForeign } from '@/lib/http';
+import { fail, guard } from '@/lib/http';
 import { getJob, InvalidIdError, jobDir } from '@/lib/jobs';
 import { findEmails, readReport } from '@/lib/report';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  const rejected = rejectForeign(request);
+  const rejected = guard(request);
   if (rejected) return rejected;
 
   const { id } = await params;

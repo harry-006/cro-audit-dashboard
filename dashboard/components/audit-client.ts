@@ -1,4 +1,4 @@
-import type { Job, Step } from '@/lib/types';
+import type { Job, Lead, Step } from '@/lib/types';
 
 /** Browser-side logic for the form, history and progress screens. */
 
@@ -44,8 +44,22 @@ export function readTraffic(conversions: string, cvr: string): Traffic | { error
   return { conversions: a, cvr: b };
 }
 
+/** An error to show under the form; `field` names the input it is about, if any. */
+export class FormError extends Error {
+  constructor(
+    message: string,
+    readonly field?: string,
+  ) {
+    super(message);
+  }
+}
+
+export function signInAgain() {
+  if (typeof window !== 'undefined') window.location.assign('/login');
+}
+
 /** Starts an audit and returns its id. Throws an Error whose message can be shown. */
-export async function requestAudit(body: Pick<Job, 'url' | 'conversions' | 'cvr'>): Promise<string> {
+export async function requestAudit(body: Pick<Job, 'url' | 'conversions' | 'cvr'> & Partial<Lead>): Promise<string> {
   let response: Response;
   try {
     response = await fetch('/api/audits', {
@@ -56,7 +70,8 @@ export async function requestAudit(body: Pick<Job, 'url' | 'conversions' | 'cvr'
   } catch {
     throw new Error('The app is not responding. Check that it is still running.');
   }
-  const answer = (await response.json().catch(() => null)) as { id?: string; error?: string } | null;
+  if (response.status === 401) signInAgain();
+  const answer = (await response.json().catch(() => null)) as { id?: string; error?: string; field?: string } | null;
   if (response.status === 201 && answer?.id) return answer.id;
-  throw new Error(answer?.error || 'The audit could not be started. Check the server terminal.');
+  throw new FormError(answer?.error || 'The audit could not be started. Check the server terminal.', answer?.field);
 }

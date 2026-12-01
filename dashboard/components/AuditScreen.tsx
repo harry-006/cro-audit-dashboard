@@ -59,8 +59,8 @@ export function AuditScreen({ id }: { id: string }) {
 
   const { job } = data;
   const runAgain = async () => {
-    const { url, conversions, cvr } = job;
-    router.push(`/audits/${await requestAudit({ url, conversions, cvr })}`);
+    const { url, conversions, cvr, lead } = job;
+    router.push(`/audits/${await requestAudit({ url, conversions, cvr, ...lead })}`);
   };
 
   if (job.step === 'done') return <ReportView data={data as DoneAudit} onRunAgain={runAgain} />;

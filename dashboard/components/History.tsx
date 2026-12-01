@@ -23,7 +23,7 @@ function Score({ id }: { id: string }) {
 }
 
 function Status({ job }: { job: Job }) {
-  if (job.step === 'done') return <span className="chip">Done</span>;
+  if (job.step === 'done') return <span className="chip">{job.sample ? 'Sample' : 'Done'}</span>;
   if (job.step === 'failed') return <span className="chip chip--failed">Failed</span>;
   return <span className="chip white">Running</span>;
 }
@@ -40,10 +40,14 @@ export function History() {
       {!jobs && !failed && (
         <div role="status">
           <span className="visually-hidden">Loading past audits</span>
-          <div className="region" aria-hidden="true">
-            <span className="skel skel--w80" />
-            <span className="skel skel--w60" />
-            <span className="skel skel--w80" />
+          <div className="history" aria-hidden="true">
+            {[1, 2, 3].map((index) => (
+              <div key={index} className="card">
+                <span className="skel skel--w60" />
+                <span className="skel skel--figure skel--w40" />
+                <span className="skel skel--w80" />
+              </div>
+            ))}
           </div>
         </div>
       )}
@@ -66,40 +70,52 @@ export function History() {
         </StatePanel>
       )}
       {jobs && jobs.length > 0 && (
-        <div className="card history-card">
-        <table className="table history">
-          <thead>
-            <tr>
-              <th scope="col">Site</th>
-              <th scope="col">Started</th>
-              <th scope="col">Status</th>
-              <th scope="col">Score</th>
-            </tr>
-          </thead>
-          <tbody>
-            {jobs.map((job) => (
-              <tr key={job.id}>
-                <td>
-                  <Link className="site" href={`/audits/${job.id}`}>
+        <ul className="history">
+          {jobs.map((job) => (
+            <li key={job.id} className="card linked history__card">
+              <div className="history__top">
+                <h3>
+                  <Link className="site stretched" href={`/audits/${job.id}`}>
                     {siteLabel(job.url)}
                   </Link>
-                </td>
-                <td className="muted">{formatDate(job.createdAt)}</td>
-                <td>
-                  <Status job={job} />
-                </td>
-                <td>
-                  {job.step === 'done' ? (
-                    <Score id={job.id} />
-                  ) : (
-                    <span className="muted">{job.step === 'failed' ? 'No report' : 'Not scored yet'}</span>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        </div>
+                </h3>
+                <Status job={job} />
+              </div>
+              <dl className="history__facts">
+                <div>
+                  <dt className="label">Score</dt>
+                  <dd className="history__score">
+                    {job.sample ? (
+                      <span className="muted">Sample data</span>
+                    ) : job.step === 'done' ? (
+                      <Score id={job.id} />
+                    ) : (
+                      <span className="muted">{job.step === 'failed' ? 'No report' : 'Not scored yet'}</span>
+                    )}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="label">Started</dt>
+                  <dd>{formatDate(job.createdAt)}</dd>
+                </div>
+                <div className="history__contact">
+                  <dt className="label">Contact</dt>
+                  <dd>
+                    {job.lead ? (
+                      <>
+                        {job.lead.name}
+                        <br />
+                        {job.lead.email}
+                      </>
+                    ) : (
+                      'Not recorded'
+                    )}
+                  </dd>
+                </div>
+              </dl>
+            </li>
+          ))}
+        </ul>
       )}
     </section>
   );

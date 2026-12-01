@@ -59,7 +59,7 @@ export async function listJobs(): Promise<Job[]> {
   return jobs.filter((job) => job !== null).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
-export function createJob(url: string, opts: Pick<Job, 'conversions' | 'cvr'> = {}): Promise<Job> {
+export function createJob(url: string, opts: Pick<Job, 'conversions' | 'cvr' | 'lead'> = {}): Promise<Job> {
   return locked(async () => {
     if ((await listJobs()).some(isRunning)) {
       throw new JobBusyError('Another audit is running. Wait for it to finish.');

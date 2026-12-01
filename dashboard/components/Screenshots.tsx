@@ -29,7 +29,7 @@ function Capture({ auditId, name, full, missing, label }: CaptureProps) {
   const opens = full ?? fileUrl(auditId, name);
   const action = full ? 'Open the full-length capture' : 'Open full size';
   return (
-    <figure className={`shot shot--${shape}`}>
+    <figure className={`card shot shot--${shape}`}>
       <a className="shot__open" href={opens} target="_blank" rel="noopener noreferrer">
         <img
           src={fileUrl(auditId, name)}

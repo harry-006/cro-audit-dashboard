@@ -86,43 +86,29 @@ export function Findings({ auditId, findings, emptyAction }: Props) {
         </StatePanel>
       ) : (
         <div className={drilled ? 'ledger is-drilled' : 'ledger'}>
-          <div className="card ledger__list" ref={list}>
-            <table className="table table--stack">
-              <thead>
-                <tr>
-                  <th scope="col">Priority</th>
-                  <th scope="col">Finding</th>
-                  <th scope="col">Category</th>
-                  <th scope="col">Effort</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visible.map((finding) => (
-                  <tr key={finding.id} data-selected={finding.id === selected.id || undefined}>
-                    <td>
-                      <Tag word={finding.priority} />
-                    </td>
-                    <td>
-                      <QueryLink
-                        className="f-title"
-                        data-finding={finding.id}
-                        href={href({ finding: finding.id })}
-                        aria-current={finding.id === selected.id ? 'true' : undefined}
-                      >
-                        {finding.title}
-                      </QueryLink>
-                      <span className="f-id">{finding.id}</span>
-                    </td>
-                    <td className="muted" data-label="Category">
-                      {finding.category}
-                    </td>
-                    <td className="muted cell-end" data-label="Effort">
-                      {finding.effort}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="ledger__list" ref={list}>
+            <ol className="rows" aria-label="Findings, most severe first">
+              {visible.map((finding) => (
+                <li key={finding.id} className="card linked row" data-selected={finding.id === selected.id || undefined}>
+                  <div className="row__top">
+                    <Tag word={finding.priority} />
+                    <span className="row__effort">Effort: {finding.effort || 'not recorded'}</span>
+                  </div>
+                  <QueryLink
+                    className="f-title stretched"
+                    data-finding={finding.id}
+                    href={href({ finding: finding.id })}
+                    aria-current={finding.id === selected.id ? 'true' : undefined}
+                  >
+                    {finding.title}
+                  </QueryLink>
+                  <p className="row__meta">
+                    <span className="f-id">{finding.id}</span>
+                    <span>{finding.category}</span>
+                  </p>
+                </li>
+              ))}
+            </ol>
           </div>
           {/* The key resets the card's scroll position and image state for each finding. */}
           <FindingDetail

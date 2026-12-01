@@ -34,7 +34,7 @@ export function EmailWarnings({ emails }: { emails: EmailFlag[] | null }) {
         <StatePanel level={2} tone="error" title="Check before sharing: email not found on the audited site">
           <p>
             These addresses were not found in the captured page, so they may be private, such as the account that ran
-            the audit. Remove them before you show or send this report.
+            the audit. Remove them before you show or send this report. No client PDF can be made while they are in it.
           </p>
           <Addresses flags={offSite} />
         </StatePanel>
