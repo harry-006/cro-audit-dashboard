@@ -713,7 +713,7 @@ def visit(v, out_dir, backend, model, goal, max_steps, replay=None, timeout_s=42
     state = {"landed": True, "trackers_blocked": 0, "trackers_allowed": 0}
     log, history, noted, end_reason = [], [], [], "max_steps"
     with sync_playwright() as p:
-        browser = launch_chromium(p)
+        browser = launch_chromium(p, guard=True)
         dev = {"mobile": p.devices["iPhone 13"], "tablet": p.devices["iPad (gen 7)"]}.get(t["device"])
         ctx = browser.new_context(**dev) if dev else browser.new_context(
             viewport={"width": 1440, "height": 900}, user_agent=fp.DEFAULT_USER_AGENT)

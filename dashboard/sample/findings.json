@@ -1,0 +1,202 @@
+{
+  "site": "shop.example.com",
+  "date": "2026-12-01",
+  "business_type": "E-commerce (example)",
+  "score": 57,
+  "rating": "Moderate",
+  "categories": [
+    {
+      "name": "UX",
+      "score": 62
+    },
+    {
+      "name": "Copy",
+      "score": 48
+    },
+    {
+      "name": "Trust",
+      "score": 45
+    },
+    {
+      "name": "Visual",
+      "score": 66
+    },
+    {
+      "name": "Performance",
+      "score": 71
+    },
+    {
+      "name": "Tracking",
+      "score": 50
+    }
+  ],
+  "readiness": {
+    "baseline": "ASSUMED",
+    "verdict": "NOT_TESTABLE"
+  },
+  "strengths": [
+    "The layout is simple to follow"
+  ],
+  "personas": [],
+  "findings": [
+    {
+      "id": "F-01",
+      "title": "The headline does not say what is sold",
+      "priority": "High",
+      "page": "home",
+      "category": "Copy",
+      "problem": "The first line is a slogan and never mentions coffee.",
+      "evidence": "Example page: The first line is a slogan and never mentions coffee.",
+      "evidence_image": "pages/home/desktop.png",
+      "why_it_costs_sales": "A new visitor cannot tell what the shop offers.",
+      "fix": "Say what is sold and for whom in the headline.",
+      "effort": "Easy",
+      "sources": [
+        "sample"
+      ],
+      "skeptic_verdict": "CONFIRMED",
+      "published_tests": []
+    },
+    {
+      "id": "F-02",
+      "title": "The main button does not say where it goes",
+      "priority": "High",
+      "page": "home",
+      "category": "UX",
+      "problem": "The only button in the first screen reads \"Explore\" and looks like a secondary link.",
+      "evidence": "Example page: The only button in the first screen reads \"Explore\" and looks like a secondary link.",
+      "evidence_image": "pages/home/mobile.png",
+      "why_it_costs_sales": "Visitors who are ready to buy have no obvious next step.",
+      "fix": "Use a filled button that reads \"Shop coffee\".",
+      "effort": "Easy",
+      "sources": [
+        "sample"
+      ],
+      "skeptic_verdict": "CONFIRMED",
+      "published_tests": []
+    },
+    {
+      "id": "F-03",
+      "title": "No reviews or guarantee near the products",
+      "priority": "Medium",
+      "page": "home",
+      "category": "Trust",
+      "problem": "No customer review, rating or returns promise appears on the page.",
+      "evidence": "Example page: No customer review, rating or returns promise appears on the page.",
+      "evidence_image": "pages/home/mobile-full.png",
+      "why_it_costs_sales": "A first-time buyer has little reason to trust the shop.",
+      "fix": "Add real reviews and the returns terms beside the products.",
+      "effort": "Medium",
+      "sources": [
+        "sample"
+      ],
+      "skeptic_verdict": "CONFIRMED",
+      "published_tests": []
+    },
+    {
+      "id": "F-04",
+      "title": "Prices are missing from the product cards",
+      "priority": "Medium",
+      "page": "home",
+      "category": "Trust",
+      "problem": "Each card shows a weight but no price.",
+      "evidence": "Example page: Each card shows a weight but no price.",
+      "evidence_image": "pages/home/desktop.png",
+      "why_it_costs_sales": "Visitors must open a product to learn the cost, and some will leave.",
+      "fix": "Show the price on every card.",
+      "effort": "Easy",
+      "sources": [
+        "sample"
+      ],
+      "skeptic_verdict": "CONFIRMED",
+      "published_tests": []
+    },
+    {
+      "id": "F-05",
+      "title": "Purchases are not visibly tracked",
+      "priority": "Medium",
+      "page": "home",
+      "category": "Tracking",
+      "problem": "No purchase event was seen on the example page.",
+      "evidence": "Example page: No purchase event was seen on the example page.",
+      "evidence_image": "",
+      "why_it_costs_sales": "Without it the shop cannot tell which channel brings sales.",
+      "fix": "Send a purchase event with value and order number.",
+      "effort": "Medium",
+      "sources": [
+        "sample"
+      ],
+      "skeptic_verdict": "CONFIRMED",
+      "published_tests": []
+    },
+    {
+      "id": "F-06",
+      "title": "The largest element loads slowly on a phone",
+      "priority": "Medium",
+      "page": "home",
+      "category": "Performance",
+      "problem": "The largest contentful paint is slower than the good threshold in this example.",
+      "evidence": "Example page: The largest contentful paint is slower than the good threshold in this example.",
+      "evidence_image": "pages/home/mobile.png",
+      "why_it_costs_sales": "Slow first screens lose visitors before they see the offer.",
+      "fix": "Reduce the size of the first-screen assets and re-measure.",
+      "effort": "Medium",
+      "sources": [
+        "sample"
+      ],
+      "skeptic_verdict": "CONFIRMED",
+      "published_tests": []
+    },
+    {
+      "id": "F-07",
+      "title": "Supporting text is faint",
+      "priority": "Low",
+      "page": "home",
+      "category": "Visual",
+      "problem": "The line under the headline has low contrast on the tinted background.",
+      "evidence": "Example page: The line under the headline has low contrast on the tinted background.",
+      "evidence_image": "pages/home/desktop.png",
+      "why_it_costs_sales": "Some visitors will skip the explanation.",
+      "fix": "Darken the supporting text.",
+      "effort": "Easy",
+      "sources": [
+        "sample"
+      ],
+      "skeptic_verdict": "CONFIRMED",
+      "published_tests": []
+    },
+    {
+      "id": "F-08",
+      "title": "Delivery information is hard to find",
+      "priority": "Low",
+      "page": "home",
+      "category": "UX",
+      "problem": "Delivery cost and timing are not mentioned.",
+      "evidence": "Example page: Delivery cost and timing are not mentioned.",
+      "evidence_image": "",
+      "why_it_costs_sales": "Unknown delivery costs stop some buyers.",
+      "fix": "State delivery cost and timing under the button.",
+      "effort": "Easy",
+      "sources": [
+        "sample"
+      ],
+      "skeptic_verdict": "CONFIRMED",
+      "published_tests": []
+    }
+  ],
+  "tracking": {
+    "has_analytics": true,
+    "tools": [
+      {
+        "vendor": "Example Analytics",
+        "ids": [
+          "G-EXAMPLE01"
+        ]
+      }
+    ],
+    "issues": [],
+    "access_requests": [
+      "Example Analytics: viewer access"
+    ]
+  }
+}

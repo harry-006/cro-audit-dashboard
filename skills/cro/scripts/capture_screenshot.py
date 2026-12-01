@@ -152,7 +152,7 @@ def capture_screenshot(
 
     with sync_playwright() as p:
         try:
-            browser = launch_chromium(p)
+            browser = launch_chromium(p, guard=True)
         except Exception as exc:
             print(
                 f"Error launching browser: {exc}\n"

@@ -46,12 +46,20 @@ def _installed_chromes():
     return [f for f in dict.fromkeys(found) if os.access(f, os.X_OK)]
 
 
-def launch_chromium(pw, **kw):
+def launch_chromium(pw, guard=False, **kw):
     """pw.chromium.launch with the environment's proxy; if Playwright's own build is missing,
-    fall back to any Chromium already on the machine instead of failing."""
+    fall back to any Chromium already on the machine instead of failing.
+
+    guard=True is for browsers that open untrusted sites: all traffic goes through netguard,
+    which refuses private addresses. Behind an environment proxy that proxy is used instead,
+    and only the request routing in fetch_page.guard_browser applies."""
     kw.setdefault("headless", True)
     if browser_proxy() and "proxy" not in kw:
         kw["proxy"] = browser_proxy()
+    if guard and "proxy" not in kw:
+        import netguard
+        kw["proxy"] = {"server": netguard.proxy_server_url(), "bypass": "<-loopback>"}
+        kw["args"] = [*kw.get("args", []), "--force-webrtc-ip-handling-policy=disable_non_proxied_udp"]
     try:
         return pw.chromium.launch(**kw)
     except Exception as first:

@@ -107,6 +107,34 @@ describe('the Claude command', () => {
     });
   });
 
+  it('passes the API key to Claude only when the server asks for it', async () => {
+    const { done, calls } = await start([GOOD], { env: { ...serverEnv(), CLAUDE_AUTH: 'api-key' } });
+    await done;
+    const [{ env }] = await calls();
+    expect(env.ANTHROPIC_API_KEY).toBe('sk-ant-secret');
+    expect(env.ANTHROPIC_BASE_URL).toBeUndefined();
+    expect(env.CLAUDE_AUTH).toBeUndefined();
+  });
+
+  it('never gives the key to the report checker', async () => {
+    const seen: Record<string, string>[] = [];
+    const validate: Run = async (_file, _args, { env }) => {
+      seen.push(env);
+      return { code: 0, stdout: 'PASS', stderr: '', timedOut: false };
+    };
+    const { done } = await start([GOOD], { env: { ...serverEnv(), CLAUDE_AUTH: 'api-key' }, validate });
+    await done;
+    expect(seen).toHaveLength(1);
+    expect(seen[0].ANTHROPIC_API_KEY).toBeUndefined();
+  });
+
+  it('stops before running when the server asks for a key that is not set', async () => {
+    const env = { ...serverEnv(), CLAUDE_AUTH: 'api-key', ANTHROPIC_API_KEY: '' };
+    const { message, calls } = await failure([GOOD], { env });
+    expect(message).toMatch(/ANTHROPIC_API_KEY is not set/);
+    expect(calls).toHaveLength(0);
+  });
+
   it('uses the proven flags, in the audit folder', async () => {
     const { done, calls } = await start();
     await done;

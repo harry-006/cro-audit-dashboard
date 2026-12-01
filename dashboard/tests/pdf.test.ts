@@ -202,13 +202,13 @@ describe('the client document', () => {
     const html = build({}, { url: 'https://client.example/', sample: { source: 'https://shop.example/' } });
     const margins = html.slice(html.indexOf('@page {'), html.indexOf('</style>'));
     expect(margins).toContain(`content: ${cssString('SAMPLE: not an audit of client.example')}`);
-    expect(margins).toContain(`content: ${cssString('Sample data from an audit of shop.example')}`);
+    expect(margins).toContain(`content: ${cssString('Sample data about shop.example')}`);
     // The first page keeps the mark in its header.
     expect(margins.slice(margins.indexOf('@page :first'))).toContain(cssString('SAMPLE: not an audit of client.example'));
     expect(html).toContain('<div class="watermark" aria-hidden="true">SAMPLE</div>');
     const text = printed(html);
     expect(text).toContain('This is a sample report. No audit was run for client.example.');
-    expect(text).toContain('come from an earlier audit of shop.example');
+    expect(text).toContain('come from saved sample data about shop.example');
     expect(text).not.toContain('Prepared for');
     expect(text).not.toContain('Asha');
     expect(html).toContain('<title>SAMPLE: ');

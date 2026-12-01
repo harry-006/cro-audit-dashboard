@@ -15,6 +15,36 @@ jobs:
       - run: python tests/lint_skills.py
       - run: python -m unittest discover -s tests -p "test_*.py" -v
       - run: python -m compileall -q skills/cro/scripts
+  dashboard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # The PDF test renders with the skill's own Python env.
+      - run: python -m venv skills/cro/.venv
+      - run: skills/cro/.venv/bin/pip install -r requirements.txt
+      - run: skills/cro/.venv/bin/python -m playwright install --with-deps chromium
+      - run: npm ci
+        working-directory: dashboard
+      - run: npm test && npm run typecheck && npm run build
+        working-directory: dashboard
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t cro-dashboard .
+      - name: The server answers its health check
+        run: |
+          docker run -d --name app -p 3000:3000 -e RAILWAY_PUBLIC_DOMAIN=ci.example cro-dashboard
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:3000/api/health && exit 0; sleep 2; done
+          docker logs app; exit 1
   evals:
     runs-on: ubuntu-latest
     steps:

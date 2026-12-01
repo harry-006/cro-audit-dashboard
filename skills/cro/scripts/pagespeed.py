@@ -118,7 +118,7 @@ def run_local(url: str, strategy: str) -> dict:
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as p:
-        browser = launch_chromium(p)
+        browser = launch_chromium(p, guard=True)
         try:
             if strategy == "mobile":
                 ctx = browser.new_context(**p.devices["Pixel 7"])

@@ -179,7 +179,7 @@ def render_page(url: str, timeout: int = DEFAULT_TIMEOUT, user_agent: str = DEFA
     resolve_and_check(urlparse(url).hostname)
     start = time.time()
     with sync_playwright() as p:
-        browser = launch_chromium(p)
+        browser = launch_chromium(p, guard=True)
         try:
             ctx = browser.new_context(user_agent=user_agent, viewport={"width": 1440, "height": 900})
             guard_browser(ctx)

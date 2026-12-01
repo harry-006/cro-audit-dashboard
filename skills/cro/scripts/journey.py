@@ -57,7 +57,7 @@ def run(steps, out, mobile):
     os.makedirs(out, exist_ok=True)
     log, ok = [], True
     with sync_playwright() as p:
-        browser = launch_chromium(p)
+        browser = launch_chromium(p, guard=True)
         ctx = browser.new_context(**p.devices["iPhone 13"]) if mobile else browser.new_context(
             viewport={"width": 1440, "height": 900}, user_agent=fp.DEFAULT_USER_AGENT)
         fp.guard_browser(ctx)

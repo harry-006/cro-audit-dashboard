@@ -177,3 +177,40 @@ describe('set-password', () => {
     }
   });
 });
+
+describe('a public deployment', () => {
+  afterEach(() => {
+    delete process.env.RAILWAY_PUBLIC_DOMAIN;
+    delete process.env.APP_DOMAIN;
+  });
+  const from = (host: string, origin: string) => login(send({ password: PASSWORD }, { host, origin, 'x-forwarded-proto': 'https' }));
+
+  it.each(['RAILWAY_PUBLIC_DOMAIN', 'APP_DOMAIN'])('accepts the name in %s, with a Secure cookie', async (variable) => {
+    process.env[variable] = 'audit.up.railway.app';
+    const res = await from('audit.up.railway.app', 'https://audit.up.railway.app');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('set-cookie')).toContain('; Secure');
+  });
+
+  it.each([
+    ['another host', 'evil.example.com', 'https://evil.example.com'],
+    ['another origin', 'audit.up.railway.app', 'https://evil.example.com'],
+    ['plain HTTP', 'audit.up.railway.app', 'http://audit.up.railway.app'],
+    ['a look-alike', 'audit.up.railway.app.evil.com', 'https://audit.up.railway.app.evil.com'],
+  ])('refuses %s', async (_name, host, origin) => {
+    process.env.RAILWAY_PUBLIC_DOMAIN = 'audit.up.railway.app';
+    expect((await from(host, origin)).status).toBe(403);
+  });
+
+  it('refuses a public name that was not configured', async () => {
+    expect((await from('audit.up.railway.app', 'https://audit.up.railway.app')).status).toBe(403);
+  });
+
+  it('redirects to HTTPS addresses and leaves the health check open', () => {
+    const headers = { host: 'audit.up.railway.app', 'x-forwarded-proto': 'https' };
+    const res = proxy(new NextRequest('http://0.0.0.0:8080/', { headers }));
+    expect(res.headers.get('location')).toBe('https://audit.up.railway.app/login');
+    const health = proxy(new NextRequest('http://0.0.0.0:8080/api/health', { headers: { host: 'healthcheck.railway.app' } }));
+    expect(health.headers.get('x-middleware-next')).toBe('1');
+  });
+});

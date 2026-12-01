@@ -184,7 +184,7 @@ function Readable({ job, report, runAgain }: { job: Job; report: Report; runAgai
         <div className="state" role="note">
           <h2>Sample report: no audit was run for {siteLabel(job.url)}</h2>
           <p>
-            The scores, findings, screenshots and downloads below come from an earlier audit of{' '}
+            The scores, findings, screenshots and downloads below come from saved sample data about{' '}
             {siteLabel(job.sample.source)}. Do not send them to anyone as results for {siteLabel(job.url)}. The PDF is
             marked as a sample on every page.
           </p>

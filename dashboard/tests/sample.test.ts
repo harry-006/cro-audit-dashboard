@@ -22,6 +22,7 @@ beforeEach(async () => {
 afterEach(async () => {
   delete process.env.CRO_DATA_DIR;
   delete process.env.SAMPLE_STEP_MS;
+  delete process.env.CRO_SAMPLE;
   await rm(dir, { recursive: true, force: true });
 });
 
@@ -54,9 +55,28 @@ describe('runSample', () => {
     }
   });
 
-  it('fails with the reason when there is no earlier audit', async () => {
-    const job = await createJob('https://client.example.org/');
+  it.each([
+    ['there is no earlier audit', false],
+    ['the server asks for the bundled sample, even with a real audit saved', true],
+  ])('uses the bundled sample when %s', async (_name, forced) => {
+    if (forced) {
+      await earlierAudit();
+      process.env.CRO_SAMPLE = 'bundled';
+    }
+    const job = await createJob('https://client.example.org/', { lead });
     await runSample(job.id);
-    expect(await getJob(job.id)).toMatchObject({ step: 'failed', error: expect.stringContaining('no sample data') });
+    expect(await getJob(job.id)).toMatchObject({ step: 'done', sample: { source: 'https://shop.example.com/' } });
+    const report = await readReport(jobDir(job.id));
+    expect(report.findings.length).toBeGreaterThanOrEqual(6);
+    expect(report.score).toBeGreaterThan(0);
+    expect(report.emails).toEqual([]);
+    expect(report.insights?.bottomLine).toBeTruthy();
+    expect(report.insights?.nextStep).toBeTruthy();
+    expect(report.insights?.experimentPlan?.experiments.length).toBeGreaterThan(0);
+    expect(report.insights?.research?.items.length).toBeGreaterThan(0);
+    for (const finding of report.findings.filter((f) => f.evidence_image)) {
+      await access(path.join(jobDir(job.id), finding.evidence_image));
+    }
+    await access(path.join(jobDir(job.id), 'pages/home/mobile-full.png'));
   });
 });

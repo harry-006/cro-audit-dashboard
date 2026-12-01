@@ -29,7 +29,7 @@ function pageMargins(job: Job, { site, audited }: Names, logo: string): string {
   const sample = job.sample !== undefined;
   const head = sample ? `SAMPLE: not an audit of ${short(site, 40)}` : `Homepage audit of ${short(site, 44)}`;
   const foot = sample
-    ? `Sample data from an audit of ${short(audited, 44)}`
+    ? `Sample data about ${short(audited, 44)}`
     : `Geeks of Digital · ${formatDay(job.createdAt)}`;
   const strong = sample ? 'font-weight: 700; color: var(--ink);' : '';
   return `
@@ -79,7 +79,7 @@ function cover(job: Job, report: Report, names: Names, logo: string): string {
   const notice = job.sample
     ? `<div class="notice">
 <h2>This is a sample report. No audit was run for ${text(site)}.</h2>
-<p>The scores, findings and screenshots come from an earlier audit of ${text(audited)}. They are not results for ${text(site)}.</p>
+<p>The scores, findings and screenshots come from saved sample data about ${text(audited)}. They are not results for ${text(site)}.</p>
 </div>`
     : '';
   const score =

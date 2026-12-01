@@ -72,6 +72,18 @@ function displayable(text: string, home: string): string {
     .slice(0, 400);
 }
 
+/**
+ * How Claude signs in. By default it is this computer's own login, and any API key in the
+ * environment is withheld so that nothing is billed by surprise. A server sets CLAUDE_AUTH=api-key.
+ */
+function credentials(source: NonNullable<AnalyzeOptions['env']>): Record<string, string> {
+  if (source.CLAUDE_AUTH !== 'api-key') return {};
+  if (!source.ANTHROPIC_API_KEY) {
+    throw new AnalysisError('CLAUDE_AUTH is "api-key" but ANTHROPIC_API_KEY is not set.');
+  }
+  return { ANTHROPIC_API_KEY: source.ANTHROPIC_API_KEY };
+}
+
 function allowedEnv(source: NonNullable<AnalyzeOptions['env']>): Record<string, string> {
   const env: Record<string, string> = { LANG: 'en_US.UTF-8' };
   for (const name of ['HOME', 'USER', 'LOGNAME', 'PATH', 'LANG', 'TMPDIR']) {
@@ -386,6 +398,8 @@ export async function analyze(
     killGraceMs = KILL_GRACE_MS,
   } = options;
   const env = allowedEnv(source);
+  // Given to Claude only, never to the report checker.
+  const login = credentials(source);
   const home = env.HOME || homedir();
   const folder = await realpath(/*turbopackIgnore: true*/ dir);
   const file = (name: string) => path.join(/*turbopackIgnore: true*/ folder, name);
@@ -407,7 +421,7 @@ export async function analyze(
     try {
       outcome = await stream(command, ['-p', '--model', 'sonnet', '--plugin-dir', plugin, ...FLAGS], {
         cwd: folder,
-        env: { ...env, CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1', CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1' },
+        env: { ...env, ...login, CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1', CLAUDE_CODE_DISABLE_BACKGROUND_TASKS: '1' },
         input,
         timeoutMs: remaining,
         killGraceMs,

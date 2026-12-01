@@ -1,0 +1,18 @@
+{
+  "url": "https://shop.example.com/",
+  "strategy": "mobile",
+  "source": "example figures, not a measurement",
+  "performance_score": null,
+  "field_data": null,
+  "field_data_scope": null,
+  "lab": {
+    "LCP": "3.1 s (AVERAGE)",
+    "CLS": "0.040 (FAST)",
+    "TBT": "180 ms (FAST)",
+    "FCP": "1.4 s",
+    "TTFB": "420 ms",
+    "Requests": "24",
+    "Transfer": "610 KB"
+  },
+  "opportunities": []
+}

@@ -72,14 +72,33 @@ Node.js, such as most serverless platforms, cannot make the PDF. One PDF is made
 - Audits are saved in `data/audits/`, including each contact's name and email (`job.json`).
 - If the app crashes during the analysis, a `claude` process may keep running. Check with
   `pgrep -fl "claude -p"`.
-- `ANTHROPIC_API_KEY` is not passed to Claude: the app uses your login. That is for your own use.
-  A public service needs an API key and changes to `lib/claude.ts`.
+- Locally `ANTHROPIC_API_KEY` is not passed to Claude: the app uses your login, which is for your
+  own use. A server sets `CLAUDE_AUTH=api-key`.
 
-## Known security gap
+## Network protection
 
-A website being audited can redirect the capture browser to an address on your computer or local
-network, and that content can end up in the report. Audit only sites you trust. Do not offer this
-as a public service until it is fixed.
+Browsers that open an audited site send every connection through a local filter
+(`skills/cro/scripts/netguard.py`) that refuses private and local addresses, redirects and
+WebSockets included. Two limits remain: behind an `HTTP_PROXY` the filter is not used (the app does
+not pass proxy variables to the scripts), and the plain-HTTP fetch checks a name just before
+connecting, so a DNS server that changes its answer in between is not covered.
+
+## Deploy to Railway
+
+The `Dockerfile` at the repository root builds everything. In Railway:
+
+1. New project, deploy from this GitHub repository, branch `main`, root directory `/`.
+2. Add a volume mounted at `/app/dashboard/data`.
+3. Variables: `DASHBOARD_PASSWORD_HASH` and `SESSION_SECRET` (make them with
+   `npm run set-password`). For real audits also `AUDIT_MODE=live`, `CLAUDE_AUTH=api-key`,
+   `ANTHROPIC_API_KEY` and, optionally, `PAGESPEED_API_KEY`.
+4. Healthcheck path `/api/health`. One replica.
+5. Generate a domain. Add `APP_DOMAIN=your.domain` only for a custom domain.
+
+Without `AUDIT_MODE=live` the server shows the made-up sample report in `sample/`.
+
+Pushing to `main` redeploys. A service with a volume is briefly offline during a redeploy, and an
+audit running at that moment is marked failed.
 
 ## Tests
 

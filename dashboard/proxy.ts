@@ -2,12 +2,16 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { COOKIE, isValidSession } from './lib/auth';
 
 /** Nothing but the sign-in page and its endpoints is reachable without a session. */
-const OPEN = new Set(['/login', '/api/login', '/api/logout']);
+const OPEN = new Set(['/login', '/api/login', '/api/logout', '/api/health']);
 
 // request.url may name "localhost" when the visitor used 127.0.0.1, and the cookie belongs to the
 // address they used, so redirects are built from the Host header.
-const to = (path: string, request: NextRequest) =>
-  NextResponse.redirect(new URL(path, `${request.nextUrl.protocol}//${request.headers.get('host') ?? request.nextUrl.host}`));
+// Behind a host's HTTPS front end the app itself is reached over HTTP, so the visitor's scheme is
+// taken from x-forwarded-proto.
+function to(path: string, request: NextRequest) {
+  const scheme = request.headers.get('x-forwarded-proto') === 'https' ? 'https:' : request.nextUrl.protocol;
+  return NextResponse.redirect(new URL(path, `${scheme}//${request.headers.get('host') ?? request.nextUrl.host}`));
+}
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;

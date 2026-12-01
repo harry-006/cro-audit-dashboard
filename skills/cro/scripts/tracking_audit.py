@@ -236,7 +236,7 @@ def capture(urls, wait_ms=6000):
     spec.loader.exec_module(fp)
     pages = []
     with sync_playwright() as p:
-        browser = launch_chromium(p)
+        browser = launch_chromium(p, guard=True)
         for url in urls:
             fp.validate_url(url)
             ctx = browser.new_context(viewport={"width": 1440, "height": 900}, user_agent=fp.DEFAULT_USER_AGENT)
