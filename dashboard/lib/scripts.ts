@@ -160,8 +160,9 @@ export async function collect(job: Job, dir: string, options: CollectOptions = {
     await writeFile(path.join(folder, 'readiness.txt'), await readiness());
 
     const crawl = await script('The site crawl', ['crawl_site.py', job.url, '--json']);
+    let crawlGaps: string[];
     try {
-      JSON.parse(crawl.stdout);
+      crawlGaps = (JSON.parse(crawl.stdout) as { gaps?: string[] }).gaps ?? [];
     } catch {
       throw new CollectError('The site crawl returned unreadable output.');
     }
@@ -174,6 +175,8 @@ export async function collect(job: Job, dir: string, options: CollectOptions = {
     if (!(await exists(path.join(home, 'page.html')))) {
       throw new CollectError('Could not capture the page: no rendered copy was saved.');
     }
+    // gaps.txt is what the report lists as not checked; capture.py has just written it.
+    if (crawlGaps.length) await appendFile(path.join(home, 'gaps.txt'), crawlGaps.map((gap) => `${gap}\n`).join(''));
 
     await step('tracking');
     const tracking = await script('The tracking check', [

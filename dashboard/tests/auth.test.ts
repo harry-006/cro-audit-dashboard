@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { POST as login } from '../app/api/login/route';
 import { POST as logout } from '../app/api/logout/route';
 import { GET as list, POST as start } from '../app/api/audits/route';
-import { checkPassword, clearAttempts, createSession, isValidSession, MAX_FAILURES, SESSION_SECONDS } from '../lib/auth';
+import { checkPassword, createSession, isValidSession, MAX_FAILURES, resetLimits, SESSION_SECONDS } from '../lib/auth';
 import { readLead } from '../lib/lead';
 import { config, proxy } from '../proxy';
 import { PASSWORD, signIn, signOut } from './fixtures/auth-env';
@@ -15,11 +15,19 @@ import { PASSWORD, signIn, signOut } from './fixtures/auth-env';
 const HOST = '127.0.0.1:3000';
 let cookie: string;
 
+let data: string;
+
 beforeEach(() => {
+  data = mkdtempSync(path.join(tmpdir(), 'cro-auth-'));
+  process.env.CRO_DATA_DIR = path.join(data, 'audits');
   cookie = signIn();
-  clearAttempts();
+  resetLimits();
 });
-afterEach(signOut);
+afterEach(() => {
+  signOut();
+  delete process.env.CRO_DATA_DIR;
+  rmSync(data, { recursive: true, force: true });
+});
 
 const send = (body: unknown, headers: Record<string, string> = {}) =>
   new Request(`http://${HOST}/api/login`, {
@@ -36,10 +44,12 @@ describe('sessions', () => {
     expect(isValidSession(token(), Date.now() + (SESSION_SECONDS + 1) * 1000)).toBe(false);
   });
 
-  it('rejects a changed expiry, a changed signature and junk', () => {
-    const [expires, signature] = token().split('.');
-    expect(isValidSession(`${Number(expires) + 1}.${signature}`)).toBe(false);
-    expect(isValidSession(`${expires}.${signature.slice(0, -1)}${signature.endsWith('A') ? 'B' : 'A'}`)).toBe(false);
+  it('rejects a changed expiry, id or signature, and junk', () => {
+    const [expires, id, signature] = token().split('.');
+    const changed = (text: string) => `${text.slice(0, -1)}${text.endsWith('A') ? 'B' : 'A'}`;
+    expect(isValidSession(`${Number(expires) + 1}.${id}.${signature}`)).toBe(false);
+    expect(isValidSession(`${expires}.${changed(id)}.${signature}`)).toBe(false);
+    expect(isValidSession(`${expires}.${id}.${changed(signature)}`)).toBe(false);
     for (const junk of [undefined, '', 'x', '1.2', `${expires}.`]) expect(isValidSession(junk)).toBe(false);
   });
 
@@ -66,7 +76,7 @@ describe('POST /api/login', () => {
     const res = await login(send({ password: PASSWORD }));
     expect(res.status).toBe(200);
     const set = res.headers.get('set-cookie')!;
-    expect(set).toMatch(/^god_session=\d+\.[\w-]+; Path=\/; HttpOnly; SameSite=Strict; Max-Age=43200$/);
+    expect(set).toMatch(/^god_session=\d+\.[\w-]{22}\.[\w-]{43}; Path=\/; HttpOnly; SameSite=Strict; Max-Age=43200$/);
     expect(isValidSession(set.split(';')[0].split('=')[1])).toBe(true);
   });
 

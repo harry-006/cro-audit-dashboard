@@ -45,7 +45,11 @@ def main():
         print(f"Error: cannot fetch {a.url}: {r.stdout.strip() or r.stderr.strip()}", file=sys.stderr)
         sys.exit(1)
     r = run(["fetch_page.py", a.url, "--render", "--output", f"{d}/page.html", "--json"], f"{d}/fetch.json")
-    blocked = json.load(open(f"{d}/fetch.json")).get("blocked")
+    with open(f"{d}/fetch.json", encoding="utf-8") as f:
+        rendered = json.load(f)
+    blocked = rendered.get("blocked")
+    if rendered.get("error"):
+        gaps.append(f"rendered page not saved: {rendered['error']}")
     if blocked:
         gaps.append(f"page looks blocked: {blocked}")
     if run(["parse_cro.py", f"{d}/page.html", "--base-url", a.url, "--json"], f"{d}/elements.json").returncode:
@@ -64,7 +68,7 @@ def main():
         elif "PageSpeed API unavailable" in r.stderr:
             gaps.append("PageSpeed API unavailable: lab-only local measurement, no real-user data")
 
-    with open(f"{d}/gaps.txt", "w") as f:
+    with open(f"{d}/gaps.txt", "w", encoding="utf-8") as f:
         f.write("\n".join(gaps) + ("\n" if gaps else ""))
     print(f"Captured {a.url} -> {d}" + (f" ({len(gaps)} gap(s): {'; '.join(gaps)})" if gaps else ""))
     sys.exit(3 if blocked else 0)

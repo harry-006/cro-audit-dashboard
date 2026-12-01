@@ -127,6 +127,13 @@ describe('collect', () => {
     expect(calls.map((c) => c.timeoutMs)).toEqual([300_000, 300_000, 300_000]);
   });
 
+  it('lists what the crawl refused to read among the gaps', async () => {
+    const gaps = ['sitemap not read: too large', 'child sitemap not read: too large'];
+    const stdout = JSON.stringify({ site: 'https://example.com/', gaps });
+    await collect(job, dir, { run: fake({ 'crawl_site.py': { stdout } }), env: {} });
+    expect(await read('pages/home/gaps.txt')).toBe(`${gaps.join('\n')}\n`);
+  });
+
   it('exit 3 fails as blocked', async () => {
     const message = await failure(fake({ 'capture.py': { code: 3 } }));
     expect(message).toContain('site blocked the capture');

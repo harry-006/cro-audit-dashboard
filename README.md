@@ -87,7 +87,7 @@ The method is free. Running it well takes time: building the variants, running t
 
 - **20 skills:** the `/cro` router plus one skill per command, in [`skills/`](skills/)
 - **8 agents:** UX, copy, tracking, visual, performance and trust specialists, a browser persona and a skeptic, in [`agents/`](agents/)
-- **Python scripts:** page fetching with private-address blocking, screenshots, crawling, speed, tracking checks, scoring and reports, in [`skills/cro/scripts/`](skills/cro/scripts/)
+- **Python scripts:** page fetching with private-address blocking and a 10 MB limit per page or sitemap, screenshots, crawling, speed, tracking checks, scoring and reports, in [`skills/cro/scripts/`](skills/cro/scripts/)
 - **Tests:** run on Linux, macOS and Windows in CI, including a check that no client names ever ship in the pack
 
 Requirements: Claude Code, Python 3.9+. Playwright and its browser install themselves on first run.

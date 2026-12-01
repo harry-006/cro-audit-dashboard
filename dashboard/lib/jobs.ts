@@ -14,13 +14,13 @@ export class JobBusyError extends Error {
 const ID = /^\d{14}-[0-9a-f]{8}$/;
 
 // The ignore comment stops the bundler from tracing the whole project for this runtime path.
-const root = () =>
+export const auditsRoot = () =>
   process.env.CRO_DATA_DIR || path.join(/*turbopackIgnore: true*/ process.cwd(), 'data', 'audits');
 
 /** The folder holding one audit. Rejects anything that is not a generated id. */
 export function jobDir(id: string): string {
   if (!ID.test(id)) throw new InvalidIdError('Unknown audit id.');
-  return path.join(root(), id);
+  return path.join(auditsRoot(), id);
 }
 
 const isRunning = (job: Job) => job.step !== 'done' && job.step !== 'failed';
@@ -51,7 +51,7 @@ export async function getJob(id: string): Promise<Job | null> {
 
 /** Newest first. Folders without a readable job are left out. */
 export async function listJobs(): Promise<Job[]> {
-  const names = await readdir(root()).catch((error: NodeJS.ErrnoException) => {
+  const names = await readdir(auditsRoot()).catch((error: NodeJS.ErrnoException) => {
     if (error.code === 'ENOENT') return [];
     throw error;
   });

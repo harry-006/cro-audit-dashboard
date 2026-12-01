@@ -79,9 +79,14 @@ def links_from(html: str, base: str):
     return out
 
 
-def sitemap_urls(base: str, limit: int = 400):
+def sitemap_urls(base: str, limit: int = 400, gaps=None):
+    """Page addresses from the sitemap. A sitemap refused for its size is noted in `gaps`."""
+    gaps = [] if gaps is None else gaps
     try:
         r = fp.fetch_page(urljoin(base, "/sitemap.xml"), timeout=20)
+    except fp.PageTooLarge as exc:
+        gaps.append(f"sitemap not read: {exc}")
+        return []
     except Exception:
         return []
     locs = re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", r["html"])
@@ -91,6 +96,8 @@ def sitemap_urls(base: str, limit: int = 400):
         for child in locs[:4]:
             try:
                 urls += re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", fp.fetch_page(child, timeout=20)["html"])
+            except fp.PageTooLarge as exc:
+                gaps.append(f"child sitemap not read: {exc}")
             except Exception:
                 pass
         locs = urls
@@ -98,10 +105,12 @@ def sitemap_urls(base: str, limit: int = 400):
 
 
 def crawl(url: str, max_per_type: int = 1, render: bool = True) -> dict:
-    res = None
+    res, gaps = None, []
     if render:
         try:
             res = fp.render_page(url)
+        except fp.PageTooLarge as exc:
+            gaps.append(f"links were read from the plain HTML, not the rendered page: {exc}")
         except Exception:
             res = None
     if res is None:
@@ -110,7 +119,7 @@ def crawl(url: str, max_per_type: int = 1, render: bool = True) -> dict:
     found = links_from(res["html"], base)
     source = "homepage links"
     if len({u for u, _ in found}) < 15:
-        found += sitemap_urls(base)
+        found += sitemap_urls(base, gaps=gaps)
         source = "homepage links + sitemap.xml"
 
     by_type = {"home": [base]}
@@ -130,6 +139,7 @@ def crawl(url: str, max_per_type: int = 1, render: bool = True) -> dict:
         "pages": by_type,
         "missing": [t for t, _ in PAGE_TYPES if t not in by_type and t not in ("checkout", "blog", "faq")],
         "blocked": fp.looks_blocked(res["status_code"], res["html"]),
+        "gaps": gaps,
     }
 
 
@@ -151,6 +161,8 @@ def main():
     print(f"Site: {r['site']}  ({r['links_seen']} links from {r['source']})")
     if r["blocked"]:
         print(f"WARNING: homepage looks blocked ({r['blocked']})")
+    for gap in r["gaps"]:
+        print(f"WARNING: {gap}")
     for t, urls in r["pages"].items():
         for u in urls:
             print(f"  {t:<11} {u}")

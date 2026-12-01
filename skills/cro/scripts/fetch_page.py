@@ -22,12 +22,15 @@ import json
 import socket
 import sys
 import time
+import zlib
+from http.client import HTTPException
 from urllib.parse import urljoin, urlparse
 import os as _os, sys as _sys; _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))  # noqa: E401,E702
 from netenv import dns_unavailable_but_proxied, launch_chromium  # noqa: E402,F401
 
 try:
     import requests
+    import urllib3
 except ImportError:
     print("Error: 'requests' library is required. Install with: pip install requests", file=sys.stderr)
     sys.exit(1)
@@ -37,6 +40,8 @@ except ImportError:
 DEFAULT_USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36"
 DEFAULT_TIMEOUT = 30
 MAX_REDIRECTS = 5
+# The most that is read of one page or sitemap, counted after unpacking, and the most rendered HTML saved.
+MAX_BODY_BYTES = 10 * 1024 * 1024
 
 # Private/reserved IP networks that must be blocked to prevent SSRF
 BLOCKED_NETWORKS = [
@@ -55,7 +60,10 @@ BLOCKED_NETWORKS = [
     ipaddress.ip_network("224.0.0.0/4"),
     ipaddress.ip_network("240.0.0.0/4"),
     # IPv6 private ranges
+    ipaddress.ip_network("::/96"),  # includes :: and ::1, and the old IPv4-compatible form
     ipaddress.ip_network("::1/128"),
+    ipaddress.ip_network("64:ff9b::/96"),  # NAT64: carries an IPv4 address inside it
+    ipaddress.ip_network("2002::/16"),  # 6to4: the same
     ipaddress.ip_network("fc00::/7"),
     ipaddress.ip_network("fe80::/10"),
     ipaddress.ip_network("::ffff:0:0/96"),
@@ -151,6 +159,14 @@ def looks_blocked(status_code: int, html: str):
     return None
 
 
+class PageTooLarge(RuntimeError):
+    """The site sent more than is read. The response is refused, never cut short."""
+
+    def __init__(self, what: str, url: str):
+        super().__init__(f"{what} at '{url[:200]}' is larger than {MAX_BODY_BYTES // (1024 * 1024)} MB, "
+                         "so it was refused and none of it was used.")
+
+
 def guard_browser(context) -> None:
     """Abort any browser request (page, redirect, subresource) to a private address."""
     cache = {}
@@ -192,6 +208,8 @@ def render_page(url: str, timeout: int = DEFAULT_TIMEOUT, user_agent: str = DEFA
             final = page.url
             resolve_and_check(urlparse(final).hostname)
             html = page.content()
+            if len(html.encode("utf-8", "replace")) > MAX_BODY_BYTES:
+                raise PageTooLarge("Rendered page", final)
             status = resp.status if resp else 0
             headers = dict(resp.headers) if resp else {}
         finally:
@@ -237,6 +255,65 @@ class PinnedAddressAdapter(requests.adapters.HTTPAdapter):
         request.headers["Host"] = host + (f":{parsed.port}" if parsed.port is not None else "")
 
 
+class ManualRedirectSession(requests.Session):
+    """fetch_page follows redirects itself. Even when told not to follow them, requests would read and
+    unpack the whole body of a redirect response, however large."""
+
+    def resolve_redirects(self, *args, **kwargs):
+        return iter(())
+
+
+def read_body(response, url: str) -> bytes:
+    """The unpacked body of a streamed response, or PageTooLarge. Unpacks in bounded steps, so that a
+    small compressed response cannot fill the memory."""
+    codings = [c.strip().lower() for c in response.headers.get("Content-Encoding", "").split(",")]
+    packed = [c for c in codings if c in ("gzip", "x-gzip", "deflate", "br", "zstd")]
+    # We ask for gzip or deflate only. Anything else that is compressed cannot be unpacked within a limit.
+    if len(packed) > 1 or packed[:1] in (["br"], ["zstd"]):
+        raise RuntimeError(f"Request error fetching '{url}': unsupported content encoding {', '.join(packed)}")
+    gzipped = packed[:1] in (["gzip"], ["x-gzip"])
+
+    body, received, pending, unpacker, members = bytearray(), 0, b"", None, 0
+    while True:
+        try:
+            chunk = response.raw.read(65536, decode_content=False)
+        except (urllib3.exceptions.HTTPError, HTTPException, OSError) as exc:
+            raise RuntimeError(f"Connection error reading '{url}': {exc}")
+        if not chunk:
+            return bytes(body)
+        received += len(chunk)
+        if received > MAX_BODY_BYTES:
+            raise PageTooLarge("Response", url)
+        if not packed:
+            body += chunk
+            continue
+        pending += chunk
+        while pending:
+            if unpacker is None or unpacker.eof:
+                if len(pending) < 2:  # not enough yet to tell what starts here
+                    break
+                if unpacker is not None:
+                    members += 1
+                    if not gzipped:
+                        return bytes(body)
+                if gzipped:
+                    window = 16 + zlib.MAX_WBITS
+                else:  # "deflate" is sent both with and without the zlib header
+                    header = pending[0] & 0x0F == 8 and int.from_bytes(pending[:2], "big") % 31 == 0
+                    window = zlib.MAX_WBITS if header else -zlib.MAX_WBITS
+                unpacker = zlib.decompressobj(window)
+            try:
+                # One byte over the limit is enough to know; 0 would mean no limit, which cannot happen here.
+                body += unpacker.decompress(pending, MAX_BODY_BYTES + 1 - len(body))
+            except zlib.error as exc:
+                if members:  # junk after a complete gzip stream is ignored, as browsers do
+                    return bytes(body)
+                raise RuntimeError(f"Request error fetching '{url}': could not unpack the response: {exc}")
+            if len(body) > MAX_BODY_BYTES:
+                raise PageTooLarge("Response", url)
+            pending = unpacker.unused_data if unpacker.eof else unpacker.unconsumed_tail
+
+
 def fetch_page(
     url: str,
     timeout: int = DEFAULT_TIMEOUT,
@@ -253,6 +330,8 @@ def fetch_page(
     Returns:
         dict with keys: url, final_url, status_code, headers, html,
                         response_time_ms, resolved_ip, content_length
+
+    Raises PageTooLarge (a RuntimeError) when the unpacked body exceeds MAX_BODY_BYTES.
     """
     url = validate_url(url)
     parsed = urlparse(url)
@@ -270,7 +349,7 @@ def fetch_page(
     }
 
     start_time = time.time()
-    session = requests.Session()
+    session = ManualRedirectSession()
     session.mount("http://", PinnedAddressAdapter())
     session.mount("https://", PinnedAddressAdapter())
     current = url
@@ -278,7 +357,7 @@ def fetch_page(
     # Follow redirects by hand so every hop is checked before it is requested
     for _ in range(MAX_REDIRECTS + 1):
         try:
-            response = session.get(current, headers=headers, timeout=timeout, allow_redirects=False)
+            response = session.get(current, headers=headers, timeout=timeout, allow_redirects=False, stream=True)
         except requests.exceptions.ConnectionError as exc:
             raise RuntimeError(f"Connection error fetching '{current}': {exc}")
         except requests.exceptions.Timeout:
@@ -294,9 +373,16 @@ def fetch_page(
             resolve_and_check(urlparse(nxt).hostname)
         except ValueError as exc:
             raise RuntimeError(f"SSRF protection triggered on redirect to '{nxt}': {exc}")
+        response.close()
         current = nxt
     else:
         raise RuntimeError(f"Too many redirects (max {MAX_REDIRECTS}) when fetching '{url}'")
+
+    try:
+        response._content = read_body(response, current)
+        response._content_consumed = True  # so .text and .content use what was just read
+    finally:
+        response.close()
 
     elapsed_ms = round((time.time() - start_time) * 1000, 1)
 
@@ -347,6 +433,8 @@ Examples:
                 result, how = render_page(args.url, args.timeout, args.user_agent), "browser"
             except ImportError:
                 note = "Playwright not installed; used plain HTTP"
+            except PageTooLarge:
+                raise  # the plain HTML must not stand in for a rendered page that was refused
             except Exception as exc:
                 note = f"browser render failed ({exc}); used plain HTTP"
         if result is None:
@@ -358,6 +446,8 @@ Examples:
                     if not looks_blocked(rendered["status_code"], rendered["html"]):
                         result, how = rendered, "browser"
                         note = "plain HTTP looked blocked; used browser render"
+                except PageTooLarge as exc:
+                    note = str(exc)
                 except Exception:
                     pass
     except (ValueError, RuntimeError) as exc:

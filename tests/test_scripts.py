@@ -146,6 +146,14 @@ class FetchSafety(unittest.TestCase):
             self.assertTrue(self.fp.is_private_ip(ip), ip)
         self.assertFalse(self.fp.is_private_ip("93.184.216.34"))
 
+    def test_ipv6_ranges_that_carry_an_ipv4_address_are_blocked(self):
+        for ip in ("64:ff9b::7f00:1", "64:ff9b::a9fe:a9fe", "64:ff9b::5db8:d822", "2002:7f00:1::", "2002:a00:1::1",
+                   "2002:5db8:d822::1", "::7f00:1", "::10.0.0.1", "::93.184.216.34", "::", "::1"):
+            self.assertTrue(self.fp.is_private_ip(ip), ip)
+        # Public neighbours of those ranges stay reachable.
+        for ip in ("2001:4860:4860::8888", "2003::1", "2606:4700::1111", "64:ff9b::1:0:0", "93.184.216.34"):
+            self.assertFalse(self.fp.is_private_ip(ip), ip)
+
     def test_block_page_detection(self):
         lb = self.fp.looks_blocked
         self.assertIsNotNone(lb(403, "<html>x</html>"))

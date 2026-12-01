@@ -32,7 +32,22 @@ Open http://127.0.0.1:3000. Run only one copy at a time.
 
 One shared password. `.env` stores only its hash. To change it, run `npm run set-password` (type
 your own, 12 characters or more) or `npm run set-password -- --generate`, then restart the app.
-Sessions last 12 hours. Five wrong attempts lock sign-in for 15 minutes for everyone.
+Sessions last 12 hours.
+
+**Wrong passwords.** Five wrong attempts in 15 minutes lock sign-in for that visitor only on
+Railway (when `RAILWAY_PUBLIC_DOMAIN` is set), where the edge writes the visitor's address into
+`X-Real-IP`; an IPv6 visitor is counted by `/64`. Anywhere else, or without a usable address, no
+header is trusted and everyone shares one count. The counts are held in memory, for at most 10,000
+visitors, and a restart clears them. At most two passwords are checked at once, with 50 waiting;
+beyond that the answer is "busy, try again" and no attempt is counted. After 20 wrong passwords
+from everyone together within 15 minutes, every answer to a password takes 2 seconds longer.
+
+**Log out** ends that session for every copy of its cookie. Signed-out sessions are listed in
+`revoked-sessions.json` beside the audits folder (`data/`, or the parent of `CRO_DATA_DIR`) until
+they would have expired. If that file cannot be read or is damaged, nobody can sign in. To
+recover, delete it and also run `npm run set-password` (or change `SESSION_SECRET`), because
+deleting it alone brings signed-out cookies back to life. If a sign-out cannot be saved (a full
+disk, for example), the session is refused only until the next restart and the server logs it.
 
 ## Sample mode (default)
 
@@ -82,6 +97,16 @@ Browsers that open an audited site send every connection through a local filter
 WebSockets included. Two limits remain: behind an `HTTP_PROXY` the filter is not used (the app does
 not pass proxy variables to the scripts), and the plain-HTTP fetch checks a name just before
 connecting, so a DNS server that changes its answer in between is not covered.
+
+IPv6 addresses that carry an IPv4 address (`64:ff9b::/96`, `2002::/16`, `::/96`) count as private.
+
+## Size limits
+
+At most 10 MB of one page or sitemap is read, counted after unpacking, and no more than 10 MB of
+rendered HTML is saved. Larger responses are refused, never cut short. If the page itself is too
+large the audit fails and says so; a sitemap, or a rendered page the crawl can do without, is listed
+among the report's gaps. The limit is for HTML and sitemaps; it does not limit what the browser
+downloads while it loads a page.
 
 ## Deploy to Railway
 
