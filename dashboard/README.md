@@ -30,6 +30,8 @@ Open http://127.0.0.1:3000. Run only one copy at a time.
 
 ## Sign-in
 
+**The shared password is currently switched off** (set `REQUIRE_PASSWORD=true` to turn it back on); access is limited by `ALLOWED_IPS` alone. The rest of this section applies when it is on.
+
 One shared password. `.env` stores only its hash. To change it, run `npm run set-password` (type
 your own, 12 characters or more) or `npm run set-password -- --generate`, then restart the app.
 Sessions last 12 hours.

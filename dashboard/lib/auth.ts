@@ -17,6 +17,12 @@ function config() {
 
 export const isConfigured = () => config() !== null;
 
+/**
+ * The shared password is switched off unless REQUIRE_PASSWORD=true. Access is then limited by the
+ * ALLOWED_IPS check alone, which refuses everyone when it is not set.
+ */
+export const passwordRequired = () => process.env.REQUIRE_PASSWORD === 'true';
+
 const same = (a: Buffer, b: Buffer) => a.length === b.length && timingSafeEqual(a, b);
 
 export async function checkPassword(password: string): Promise<boolean> {
@@ -80,6 +86,7 @@ function readToken(token: string | undefined, now: number): { id: string; expire
 }
 
 export function isValidSession(token: string | undefined, now = Date.now()): boolean {
+  if (!passwordRequired()) return true;
   const session = readToken(token, now);
   return session !== null && !isRevoked(session.id);
 }

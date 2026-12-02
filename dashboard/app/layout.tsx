@@ -6,7 +6,7 @@ import { cookies } from 'next/headers';
 import type { ReactNode } from 'react';
 import { LogoutButton } from '@/components/LogoutButton';
 import { HomeLink, RunningLink } from '@/components/RunningLink';
-import { COOKIE, isValidSession } from '@/lib/auth';
+import { COOKIE, isValidSession, passwordRequired } from '@/lib/auth';
 import '@/styles/globals.css';
 
 export const metadata: Metadata = {
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#fdfdfb' };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const signedIn = isValidSession((await cookies()).get(COOKIE)?.value);
+  const signedIn = passwordRequired() && isValidSession((await cookies()).get(COOKIE)?.value);
   return (
     <html lang="en-GB">
       <body>
