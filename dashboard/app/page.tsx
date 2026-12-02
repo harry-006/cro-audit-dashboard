@@ -1,5 +1,6 @@
 import { AuditForm } from '@/components/AuditForm';
 import { History } from '@/components/History';
+import { historyVisible } from '@/lib/history';
 import { isLive } from '@/lib/start';
 
 // The mode is read when the page is requested, not when the app is built.
@@ -38,9 +39,11 @@ export default function Home() {
           </ul>
         </section>
       </div>
-      <div className="container section">
-        <History />
-      </div>
+      {historyVisible() && (
+        <div className="container section">
+          <History />
+        </div>
+      )}
     </>
   );
 }

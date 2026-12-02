@@ -2,12 +2,16 @@ import { fail, guard } from '@/lib/http';
 import { createJob, listJobs } from '@/lib/jobs';
 import { readLead } from '@/lib/lead';
 import { sendEmail } from '@/lib/email';
+import { historyVisible } from '@/lib/history';
+import { sendToHubspot } from '@/lib/hubspot';
 import { enqueue } from '@/lib/queue';
 import { parseTarget, UrlError } from '@/lib/url';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request) {
+  // The list holds every lead's name and site, so it is off unless SHOW_HISTORY=true.
+  if (!historyVisible()) return fail(404, 'Not found.');
   return guard(request) ?? Response.json(await listJobs());
 }
 
@@ -38,6 +42,7 @@ export async function POST(request: Request) {
   try {
     const job = await createJob((await parseTarget(url)).href, { ...traffic, lead });
     // Sent before the job can start, so the runner never overwrites the record without this flag.
+    await sendToHubspot(lead, job.url);
     await sendEmail(job.id, 'received');
     await enqueue();
     return Response.json({ id: job.id }, { status: 201 });
