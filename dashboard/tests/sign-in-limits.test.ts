@@ -15,6 +15,9 @@ import {
 } from '../lib/auth';
 import { PASSWORD, signIn, signOut } from './fixtures/auth-env';
 
+// These tests are about the guessing limit, not the allowlist (see ip.test.ts).
+vi.mock('../lib/ip', async (importOriginal) => ({ ...(await importOriginal<typeof import('../lib/ip')>()), isAllowedIp: () => true }));
+
 // The real password check, counted and able to be held, so that the cap on parallel checks shows.
 const checks = vi.hoisted(() => ({ running: 0, most: 0, hold: false, held: [] as (() => void)[] }));
 vi.mock('node:crypto', async (importOriginal) => {

@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createJob, getJob, InvalidIdError, JobBusyError, listJobs, recoverStale, updateJob } from '../lib/jobs';
+import { createJob, getJob, InvalidIdError, listJobs, recoverStale, updateJob } from '../lib/jobs';
 
 let dir: string;
 
@@ -44,20 +44,10 @@ describe('job store', () => {
     expect(await getJob(job.id)).toMatchObject({ step: 'failed', error: 'boom' });
   });
 
-  it('refuses second running job', async () => {
-    await createJob('https://example.com/');
-    await expect(createJob('https://example.org/')).rejects.toThrow(JobBusyError);
-  });
-
-  it('refuses one of two simultaneous creates', async () => {
-    const results = await Promise.allSettled([createJob('https://a.example.com/'), createJob('https://b.example.com/')]);
-    expect(results.map((r) => r.status).sort()).toEqual(['fulfilled', 'rejected']);
-  });
-
-  it.each(['done', 'failed'] as const)('allows a new job once the last is %s', async (step) => {
-    const first = await createJob('https://example.com/');
-    await updateJob(first.id, { step });
-    await expect(createJob('https://example.org/')).resolves.toMatchObject({ step: 'queued' });
+  it('accepts several jobs, all queued', async () => {
+    const results = await Promise.all([createJob('https://a.example.com/'), createJob('https://b.example.com/')]);
+    expect(results.map((r) => r.step)).toEqual(['queued', 'queued']);
+    expect(await listJobs()).toHaveLength(2);
   });
 
   it('lists newest first and skips broken folders', async () => {

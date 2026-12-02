@@ -192,8 +192,13 @@ describe('a public deployment', () => {
   afterEach(() => {
     delete process.env.RAILWAY_PUBLIC_DOMAIN;
     delete process.env.APP_DOMAIN;
+    delete process.env.ALLOWED_IPS;
   });
-  const from = (host: string, origin: string) => login(send({ password: PASSWORD }, { host, origin, 'x-forwarded-proto': 'https' }));
+  beforeEach(() => {
+    process.env.ALLOWED_IPS = '203.0.113.5';
+  });
+  const from = (host: string, origin: string) =>
+    login(send({ password: PASSWORD }, { host, origin, 'x-forwarded-proto': 'https', 'x-real-ip': '203.0.113.5' }));
 
   it.each(['RAILWAY_PUBLIC_DOMAIN', 'APP_DOMAIN'])('accepts the name in %s, with a Secure cookie', async (variable) => {
     process.env[variable] = 'audit.up.railway.app';

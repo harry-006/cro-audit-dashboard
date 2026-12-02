@@ -1,7 +1,8 @@
 import { fail, guard } from '@/lib/http';
-import { createJob, JobBusyError, listJobs } from '@/lib/jobs';
+import { createJob, listJobs } from '@/lib/jobs';
 import { readLead } from '@/lib/lead';
-import { startAudit } from '@/lib/start';
+import { sendEmail } from '@/lib/email';
+import { enqueue } from '@/lib/queue';
 import { parseTarget, UrlError } from '@/lib/url';
 
 export const dynamic = 'force-dynamic';
@@ -36,11 +37,12 @@ export async function POST(request: Request) {
 
   try {
     const job = await createJob((await parseTarget(url)).href, { ...traffic, lead });
-    startAudit(job.id);
+    // Sent before the job can start, so the runner never overwrites the record without this flag.
+    await sendEmail(job.id, 'received');
+    await enqueue();
     return Response.json({ id: job.id }, { status: 201 });
   } catch (error) {
     if (error instanceof UrlError) return fail(400, error.message, { field: 'url' });
-    if (error instanceof JobBusyError) return fail(409, error.message);
     throw error;
   }
 }

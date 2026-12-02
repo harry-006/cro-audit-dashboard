@@ -22,6 +22,8 @@ export type Job = {
   conversions?: number;
   cvr?: number;
   lead?: Lead;
+  /** Which emails to the lead have been sent (each goes out at most once). */
+  emailed?: { received?: boolean; done?: boolean; failed?: boolean };
   /** Set when the report is sample data: `source` is the site it really describes. */
   sample?: { source: string };
 };

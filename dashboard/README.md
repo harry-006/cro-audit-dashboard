@@ -79,9 +79,28 @@ also need system libraries (`python -m playwright install-deps chromium`). Hosts
 Node.js, such as most serverless platforms, cannot make the PDF. One PDF is made at a time, with a
 60 second limit.
 
+## Queue
+
+Submitting an audit always succeeds. Audits wait in first-in, first-out order and start when a slot
+is free. `AUDIT_CONCURRENCY` sets how many run at once (default 1; each runs Chromium and Claude).
+The queue is the saved jobs in `data/audits/`: after a restart, audits still waiting start again,
+and audits that were mid-run are marked failed (and the lead gets the failure email).
+
+## Email
+
+Set `RESEND_API_KEY`, `EMAIL_FROM` and `APP_URL` to email each lead through Resend (no extra
+dependency). Three emails, each sent at most once per audit (flags in `job.json`): "we got it" on
+submit, "report ready" with a link and the client PDF attached (link only if the PDF cannot be made),
+and a short apology on failure with no internal error text. Names and addresses are HTML-escaped.
+Without `RESEND_API_KEY` the app logs `email skipped` and carries on; email never blocks an audit.
+Sample-mode audits send nothing unless `EMAIL_IN_SAMPLE=1`.
+
+The report link is `APP_URL/audits/<id>`, which still needs the sign-in and IP allowlist. A signed
+public link for leads is a later task.
+
 ## Good to know
 
-- One audit runs at a time and uses your Claude plan allowance. The two real test runs took
+- Audits queue and use your Claude plan allowance (see Queue). The two real test runs took
   about 6 to 7 minutes.
 - Only the homepage is audited.
 - Audits are saved in `data/audits/`, including each contact's name and email (`job.json`).
@@ -89,6 +108,14 @@ Node.js, such as most serverless platforms, cannot make the PDF. One PDF is made
   `pgrep -fl "claude -p"`.
 - Locally `ANTHROPIC_API_KEY` is not passed to Claude: the app uses your login, which is for your
   own use. A server sets `CLAUDE_AUTH=api-key`.
+
+## Restrict to your IP
+
+Set `ALLOWED_IPS` (comma separated, IPv4 or IPv6, e.g. `150.129.104.74`) in the host's settings.
+Pages and every API route answer 403 to any other address; only `/api/health` stays open for the
+healthcheck. On Railway the address comes from `X-Real-IP` only; if `ALLOWED_IPS` is empty,
+everyone is refused. Locally the app is assumed to be reached from this computer. The password
+sign-in still applies on top. There is no limit on how many audits an allowed visitor can run.
 
 ## Network protection
 

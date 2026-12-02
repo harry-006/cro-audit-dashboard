@@ -7,10 +7,6 @@ export class InvalidIdError extends Error {
   override name = 'InvalidIdError';
 }
 
-export class JobBusyError extends Error {
-  override name = 'JobBusyError';
-}
-
 const ID = /^\d{14}-[0-9a-f]{8}$/;
 
 // The ignore comment stops the bundler from tracing the whole project for this runtime path.
@@ -61,9 +57,6 @@ export async function listJobs(): Promise<Job[]> {
 
 export function createJob(url: string, opts: Pick<Job, 'conversions' | 'cvr' | 'lead'> = {}): Promise<Job> {
   return locked(async () => {
-    if ((await listJobs()).some(isRunning)) {
-      throw new JobBusyError('Another audit is running. Wait for it to finish.');
-    }
     const createdAt = new Date().toISOString();
     const id = `${createdAt.replace(/\D/g, '').slice(0, 14)}-${randomBytes(4).toString('hex')}`;
     const job: Job = { id, url, createdAt, step: 'queued', ...opts };
@@ -84,9 +77,29 @@ export async function updateJob(id: string, patch: Partial<Omit<Job, 'id' | 'cre
   });
 }
 
-/** Call once at server start: nothing can still be running in a fresh process. */
-export async function recoverStale(): Promise<void> {
-  for (const job of (await listJobs()).filter(isRunning)) {
+/**
+ * Atomically marks an email as sent. True only for the first caller, so each email goes out at
+ * most once per job even if two code paths race.
+ */
+export function claimEmail(id: string, kind: keyof NonNullable<Job['emailed']>): Promise<boolean> {
+  jobDir(id);
+  return locked(async () => {
+    const job = await getJob(id);
+    if (!job || job.emailed?.[kind]) return false;
+    await save({ ...job, emailed: { ...job.emailed, [kind]: true } });
+    return true;
+  });
+}
+
+/**
+ * Call once at server start. Jobs still waiting stay queued (the queue picks them up again); jobs
+ * that were mid-run cannot have survived the restart and are marked failed. Returns the failed ids.
+ */
+export async function recoverStale(): Promise<string[]> {
+  const failed: string[] = [];
+  for (const job of (await listJobs()).filter((j) => isRunning(j) && j.step !== 'queued')) {
     await updateJob(job.id, { step: 'failed', error: 'The app stopped while this audit was running.' });
+    failed.push(job.id);
   }
+  return failed;
 }

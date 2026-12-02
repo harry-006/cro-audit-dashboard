@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { COOKIE, isValidSession } from './lib/auth';
+import { blocked, isAllowedIp } from './lib/ip';
 
 /** Nothing but the sign-in page and its endpoints is reachable without a session. */
 const OPEN = new Set(['/login', '/api/login', '/api/logout', '/api/health']);
@@ -15,6 +16,7 @@ function to(path: string, request: NextRequest) {
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  if (pathname !== '/api/health' && !isAllowedIp(request)) return blocked();
   const signedIn = isValidSession(request.cookies.get(COOKIE)?.value);
   if (pathname === '/login' && signedIn) return to('/', request);
   if (signedIn || OPEN.has(pathname)) return NextResponse.next();

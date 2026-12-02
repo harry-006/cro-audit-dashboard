@@ -1,4 +1,5 @@
 import { isValidSession, sessionOf } from './auth';
+import { blocked, isAllowedIp } from './ip';
 
 export const fail = (status: number, error: string, extra: Record<string, string> = {}) =>
   Response.json({ error, ...extra }, { status });
@@ -21,6 +22,7 @@ function publicHosts(): string[] {
  * accepted only with an HTTPS origin.
  */
 export function rejectForeign(request: Request): Response | null {
+  if (!isAllowedIp(request)) return blocked();
   const host = request.headers.get('host') ?? '';
   const origin = request.headers.get('origin');
   const scheme = LOCAL_HOST.test(host) ? 'http' : publicHosts().includes(host.toLowerCase()) ? 'https' : null;

@@ -7,11 +7,11 @@ import { GET as getOne } from '../app/api/audits/[id]/route';
 import { GET as list, POST } from '../app/api/audits/route';
 import { getJob, jobDir, updateJob } from '../lib/jobs';
 import { findEmails, readReport } from '../lib/report';
-import { startAudit } from '../lib/start';
+import { runJob as startAudit } from '../lib/start';
 import { signIn, signOut } from './fixtures/auth-env';
 
 vi.mock('../lib/report', () => ({ readReport: vi.fn(), findEmails: vi.fn() }));
-vi.mock('../lib/start', () => ({ startAudit: vi.fn() }));
+vi.mock('../lib/start', () => ({ startAudit: vi.fn(), runJob: vi.fn(async () => {}) }));
 
 const HOST = '127.0.0.1:3000';
 const SITE = 'http://93.184.216.34/';
@@ -25,6 +25,7 @@ beforeEach(async () => {
   process.env.CRO_DATA_DIR = path.join(dir, 'audits');
   vi.mocked(readReport).mockReset();
   vi.mocked(startAudit).mockReset();
+  vi.mocked(startAudit).mockResolvedValue();
 });
 
 afterEach(async () => {
@@ -84,11 +85,10 @@ describe('POST /api/audits', () => {
     expect(startAudit).not.toHaveBeenCalled();
   });
 
-  it('returns 409 while another audit runs', async () => {
+  it('queues a second audit instead of refusing it', async () => {
     await create();
     const res = await POST(post({ url: SITE }));
-    expect(res.status).toBe(409);
-    expect(startAudit).toHaveBeenCalledTimes(1);
+    expect(res.status).toBe(201);
   });
 
   it.each([
